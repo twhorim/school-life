@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--stage:#00703e;--deep:#004e2a;--ink:#263029;--mute:#5e6762;--pale:#f1f6f2;--light:#d7ebdd;--green:#00703e;--yel:#fbae40;--org:#f26b43;--line:#d5ddd7}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--stage);color:var(--ink);font:15px/1.6 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+header{padding:16px max(2vw,16px);color:#fff;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header h1{font-size:22px;margin:0;font-weight:800;flex:1}
+.badge{display:inline-block;background:var(--yel);color:var(--ink);font-weight:700;font-size:13px;padding:3px 12px;border-radius:999px;margin-right:8px;vertical-align:middle}
+.hbtn{min-height:40px;padding:0 16px;border:1.5px solid rgba(255,255,255,.6);background:transparent;color:#fff;border-radius:999px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+main{background:#fff;border-radius:22px 22px 0 0;padding:18px max(2vw,16px) 48px;min-height:85vh}
+h2{font-size:20px;margin:0;font-weight:800}
+h3{font-size:16px;margin:0 0 8px;color:var(--green)}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
+select,input,textarea{width:100%;font-family:inherit;font-size:16px;line-height:1.5;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px}
+textarea{resize:vertical;min-height:80px}
+textarea:focus,input:focus,select:focus{outline:3px solid #b9dcc6;border-color:var(--green)}
+button{min-height:40px;padding:0 16px;border:1.5px solid var(--green);background:#fff;color:var(--green);border-radius:999px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+button.pri{background:var(--green);color:#fff}
+button:hover{background:var(--light)}button.pri:hover{background:var(--deep)}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 0}
+.login{max-width:400px;margin:24px auto}
+.msg{margin-top:10px;padding:10px 12px;border-radius:12px;font-weight:700;display:none}
+.msg.ok{display:block;background:var(--light);color:var(--deep)}
+.msg.err{display:block;background:#fde6df;color:#a33a1c}
+.grid{display:grid;grid-template-columns:260px minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.panel{background:var(--pale);border-radius:18px;padding:16px}
+.list{max-height:72vh;overflow:auto;margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.list button{display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:left;border-radius:12px;border:0;background:#fff;color:var(--ink);padding:8px 12px;min-height:44px;font-weight:500}
+.list button[aria-current=true]{background:var(--green);color:#fff}
+.list small{font-size:12px;white-space:nowrap;opacity:.8}
+.dot{display:inline-block;background:var(--org);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:0 7px;margin-left:4px}
+.stat{font-size:13px;color:var(--mute);margin:8px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{min-height:36px;padding:0 12px;font-size:13px}
+.chip[aria-pressed=true]{background:var(--green);color:#fff}
+.rec{background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:10px;font-size:14px}
+.rec.ok{outline:2px solid var(--light)}
+.rec .meta{font-size:13px;color:var(--green);font-weight:700}
+.rec .meta small{color:var(--mute);font-weight:500}
+.rec dl{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px}
+.rec dt{color:var(--mute);font-size:13px;white-space:nowrap}
+.rec dd{margin:0}
+.rec .chk{display:flex;gap:6px;align-items:center;margin:8px 0 0;font-size:13px;font-weight:700;cursor:pointer}
+.rec .chk input,.pick input{width:20px;height:20px;accent-color:var(--green);flex:none}
+.pick{display:flex;gap:8px;align-items:flex-start;background:#fff;border-radius:10px;padding:8px 10px;margin:0 0 6px;font-weight:500;font-size:13px}
+pre.out{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px;margin:10px 0 0;font:13px/1.7 "Noto Sans KR",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto}
+.empty{color:var(--mute);text-align:center;padding:40px 8px}
+.hidden{display:none!important}
+@media(max-width:1200px){.grid{grid-template-columns:240px minmax(0,1fr)}.grid>.draft{grid-column:2}}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.grid>.draft{grid-column:auto}.list{max-height:240px}}
+</style>
+</head>
+<body>
+<header>
+ <h1><span class="badge">교사 화면</span><span id="title">활동 기록 모아보기</span></h1>
+ <button class="hbtn hidden" id="reload">새로고침</button>
+ <button class="hbtn hidden" id="out">로그아웃</button>
+</header>
+<main>
+ <form class="login" id="login" autocomplete="off">
+  <h2>교사 로그인</h2>
+  <p class="hint">시트 메뉴 '활동 기록 앱 > 2. 교사 비밀번호 정하기'에서 정한 비밀번호를 입력하세요.</p>
+  <label for="tpw">교사 비밀번호</label><input id="tpw" type="password">
+  <div class="row"><button class="pri" type="submit" id="tgo" style="flex:1;min-height:48px">들어가기</button></div>
+  <div class="msg" id="lmsg" role="status" aria-live="polite"></div>
+ </form>
+
+ <div class="grid hidden" id="app">
+  <section class="panel">
+   <label for="q" style="margin-top:0">학생 찾기</label><input id="q" type="text" placeholder="학번이나 이름">
+   <p class="stat" id="stat"></p>
+   <div class="list" id="list" role="list"></div>
+  </section>
+
+  <section class="panel" id="detail">
+   <p class="empty">왼쪽에서 학생을 고르세요.</p>
+  </section>
+
+  <section class="panel draft hidden" id="draft">
+   <h3>AI 초안 프롬프트</h3>
+   <label for="dArea" style="margin-top:0">기록 영역</label>
+   <select id="dArea"><option value="subject">교과 세부능력 및 특기사항 (500자)</option><option value="club">창체 동아리활동 특기사항 (500자)</option><option value="beh">행동특성 및 종합의견 (300자)</option></select>
+   <div id="dSubjBox"><label for="dSubj">교과</label><select id="dSubj"></select>
+   <label for="dStd">관련 성취기준 (선택, 한 줄에 하나)</label><textarea id="dStd" rows="2" style="min-height:60px" placeholder="실습실 4단계에서 고른 성취기준을 붙여 넣어도 됨"></textarea></div>
+   <label>쓸 기록</label><div id="dPick"></div>
+   <p class="hint">교사 관찰은 가운데 '교사 관찰 메모'가 들어감. 이름과 학번은 프롬프트에 넣지 않음.</p>
+   <pre class="out" id="pOut"></pre>
+   <div class="row"><button class="pri" id="pCopy">프롬프트 복사</button><span class="hint" style="margin:0">학교에서 허용한 AI에 붙여 넣으세요</span></div>
+  </section>
+ </div>
+</main>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const run = () => google.script.run;
+let token = null, data = null, cur = null, filt = '전체';
+try { token = sessionStorage.getItem('actlog-teacher'); } catch (e) {}
+
+/* ---------- 로그인 ---------- */
+const lmsg = t => { $('#lmsg').textContent = t; $('#lmsg').className = 'msg err'; };
+const fail = err => { const t = (err && err.message) || '연결에 실패했어요.'; if (/만료/.test(t)) { leave(); lmsg(t); } else alertBox(t); };
+const alertBox = t => { const m = $('#saveMsg'); if (m) { m.textContent = t; m.className = 'msg err'; } else lmsg(t); };
+$('#login').addEventListener('submit', e => {
+  e.preventDefault();
+  $('#tgo').disabled = true; $('#tgo').textContent = '확인하는 중…';
+  run().withSuccessHandler(r => {
+    $('#tgo').disabled = false; $('#tgo').textContent = '들어가기';
+    if (!r || !r.ok) return lmsg((r && r.msg) || '들어가지 못했어요.');
+    token = r.token; try { sessionStorage.setItem('actlog-teacher', token); } catch (e) {}
+    $('#tpw').value = ''; load();
+  }).withFailureHandler(err => { $('#tgo').disabled = false; $('#tgo').textContent = '들어가기'; lmsg((err && err.message) || '연결에 실패했어요.'); }).tcLogin($('#tpw').value);
+});
+const leave = () => {
+  token = null; data = null; cur = null;
+  try { sessionStorage.removeItem('actlog-teacher'); } catch (e) {}
+  $('#app').classList.add('hidden'); $('#login').classList.remove('hidden');
+  $('#reload').classList.add('hidden'); $('#out').classList.add('hidden');
+};
+$('#out').onclick = () => { if (token) run().tcLogout(token); leave(); };
+$('#reload').onclick = () => load();
+
+const load = () => {
+  $('#stat').textContent = '불러오는 중…';
+  run().withSuccessHandler(d => {
+    data = d;
+    $('#title').textContent = (d.title || '활동 기록') + ' 모아보기';
+    $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
+    $('#reload').classList.remove('hidden'); $('#out').classList.remove('hidden');
+    $('#dSubj').innerHTML = d.subjects.map(s => `<option>${esc(s)}</option>`).join('');
+    renderList();
+    if (cur && d.students.some(s => s.id === cur)) pick(cur);
+  }).withFailureHandler(fail).tcData(token);
+};
+if (token) run().withSuccessHandler(r => { if (r && r.ok) load(); }).tcResume(token);
+
+/* ---------- 학생 목록 ---------- */
+const recsOf = id => data.records.filter(r => r.id === id);
+const renderList = () => {
+  const q = $('#q').value.trim();
+  const list = data.students.filter(s => !q || (s.id + s.name).includes(q));
+  const todo = data.records.filter(r => !r.checked).length;
+  $('#stat').textContent = `학생 ${data.students.length}명 · 기록 ${data.records.length}건 · 미확인 ${todo}건` + (data.open ? '' : ' · 기록 받기 닫힘');
+  $('#list').innerHTML = list.map(s => {
+    const rs = recsOf(s.id), un = rs.filter(r => !r.checked).length;
+    return `<button role="listitem" data-id="${esc(s.id)}" aria-current="${s.id === cur}"><span>${esc(s.id)} ${esc(s.name)}</span><small>기록 ${rs.length}${un ? `<span class="dot">${un}</span>` : ''}</small></button>`;
+  }).join('') || '<p class="hint">찾는 학생이 없음</p>';
+};
+$('#q').addEventListener('input', renderList);
+$('#list').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) pick(b.dataset.id); });
+
+/* ---------- 학생 자세히 ---------- */
+const pick = id => {
+  cur = id; renderList();
+  const s = data.students.find(x => x.id === id);
+  const rs = recsOf(id).slice().reverse();
+  const shown = filt === '전체' ? rs : rs.filter(r => r.kind === filt);
+  $('#detail').innerHTML = `
+   <h2>${esc(s.id)} ${esc(s.name)}</h2>
+   <p class="hint">${s.club ? '동아리: ' + esc(s.club) + ' · ' : ''}${s.hasPw ? '비밀번호 만듦' : '아직 접속 안 함'}</p>
+   <label for="memo">교사 관찰 메모 (한 줄에 하나, 날짜와 장면이면 가장 좋음)</label>
+   <textarea id="memo" rows="4">${esc(s.draft != null ? s.draft : s.memo)}</textarea>
+   <div class="row"><button class="pri" id="memoSave">메모 저장</button>${s.hasPw ? '<button id="pwReset">비밀번호 초기화</button>' : ''}</div>
+   <div class="msg" id="saveMsg" role="status" aria-live="polite"></div>
+   <div class="chips" id="filt">${['전체','교과','동아리','행동'].map(k => `<button class="chip" aria-pressed="${k === filt}">${k}</button>`).join('')}</div>
+   ${shown.map(r => `<div class="rec${r.checked ? ' ok' : ''}">
+     <div class="meta">${esc(r.kind)} · ${esc(r.detail)} · ${esc(r.act)} <small>${esc(r.time)}</small></div>
+     <dl><dt>역할</dt><dd>${esc(r.roles)}</dd><dt>한 일</dt><dd>${esc(r.did)}</dd><dt>어려움·해결</dt><dd>${esc(r.hard)}</dd><dt>달라진 점</dt><dd>${esc(r.chg)}</dd>
+     ${r.more ? `<dt>더 해 볼 것</dt><dd>${esc(r.more)}</dd>` : ''}${r.link ? `<dt>결과물</dt><dd>${/^https?:\/\//.test(r.link) ? `<a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.link)}</a>` : esc(r.link)}</dd>` : ''}<dt>AI 사용</dt><dd>${esc(r.ai)}</dd></dl>
+     <label class="chk"><input type="checkbox" data-rid="${esc(r.rid)}"${r.checked ? ' checked' : ''}> 교사 확인함 (관찰과 맞음)</label></div>`).join('') || '<p class="empty">기록이 없음</p>'}`;
+  $('#memo').addEventListener('input', () => { s.draft = $('#memo').value; renderDraft(); });
+  $('#memoSave').onclick = () => {
+    const text = $('#memo').value;
+    run().withSuccessHandler(() => { s.memo = text; delete s.draft; note('메모를 저장했어요.'); }).withFailureHandler(fail).tcMemo(token, id, text);
+  };
+  if ($('#pwReset')) $('#pwReset').onclick = () => {
+    if (!confirmTwice($('#pwReset'))) return;
+    run().withSuccessHandler(r => { s.hasPw = false; note(r.msg); }).withFailureHandler(fail).tcResetPw(token, id);
+  };
+  $('#filt').onclick = e => { const b = e.target.closest('.chip'); if (b) { filt = b.textContent; pick(id); } };
+  $('#detail').querySelectorAll('[data-rid]').forEach(c => c.onchange = () => {
+    const r = data.records.find(x => x.rid === c.dataset.rid);
+    run().withSuccessHandler(() => { r.checked = c.checked; c.closest('.rec').classList.toggle('ok', c.checked); renderList(); })
+      .withFailureHandler(err => { c.checked = !c.checked; fail(err); }).tcCheck(token, r.rid, c.checked);
+  });
+  $('#draft').classList.remove('hidden');
+  const first = recsOf(id).find(r => r.kind === '교과' && data.subjects.includes(r.detail));
+  if (first && $('#dArea').value === 'subject') $('#dSubj').value = first.detail;
+  drawPicks(); autoPick(); renderDraft();
+};
+const note = t => { const m = $('#saveMsg'); m.textContent = t; m.className = 'msg ok'; setTimeout(() => { if (m.textContent === t) m.className = 'msg'; }, 2500); };
+const confirmTwice = b => { if (b.dataset.sure) return true; b.dataset.sure = '1'; b.textContent = '한 번 더 누르면 초기화'; setTimeout(() => { delete b.dataset.sure; b.textContent = '비밀번호 초기화'; }, 4000); return false; };
+
+/* ---------- 초안 프롬프트 ---------- */
+const AREAS = {
+  subject: { full: '교과 세부능력 및 특기사항', len: '500자 이내 (목표 420~480자)', plain: '[활동 맥락]에서 [구체적 행동]함. [어려움]이 생기자 [해결 방법]으로 [결과]함. [이 학생만의 선택·역할]. 이 과정에서 [교과 개념에 대한 이해·변화]를 보임.' },
+  club: { full: '창의적 체험활동 동아리활동 특기사항', len: '500자 이내', plain: '([동아리명]) [대표 활동 1문장]에서 [맡은 역할]을 맡아 [판단·행동]함. [문제 발견과 개선]. [동아리에 준 영향]. [관심의 확장].' },
+  beh: { full: '행동특성 및 종합의견', len: '300자 이내 (목표 260~290자)', plain: '[핵심 특성 1]: [장면 한 문장]. [핵심 특성 2]: [다른 영역의 장면 한 문장]. [1년 사이의 변화].' }
+};
+const LENS = { '국어': '텍스트 해석의 근거, 표현 전략의 선택, 독자를 고려한 수정 과정', '수학': '풀이 전략의 선택과 전환, 오류 분석, 수학적 표현과 설명', '사회': '자료의 출처·관점 비교, 근거 기반 주장, 쟁점에 대한 판단 과정', '역사': '사료의 비교와 해석, 시대적 맥락 이해, 근거를 갖춘 역사적 판단', '도덕': '도덕적 문제 상황의 판단 근거, 다양한 관점의 비교와 성찰, 실천 계획과 실행', '과학': '가설·변인 설정, 측정·자료 해석, 결과의 한계 인식', '기술·가정': '문제 상황 분석, 설계·제작의 개선 반복, 생활 적용', '정보': '문제 분해·추상화, 알고리즘 설계, 디버깅 과정, 구조 개선', '영어': '의사소통 상황에 맞춘 표현 선택, 오류 수정 과정, 협력적 상호작용', '체육': '기능 향상 과정(전후 비교), 전략 이해, 협력·규칙 준수 장면', '음악': '표현 의도와 선택, 탐색·수정 과정, 감상의 근거', '미술': '표현 의도와 선택, 탐색·수정 과정, 감상의 근거' };
+const RULESTXT = `[작성 규칙]
+- 관찰자 시점, 명사형 종결(~함, ~임, ~보임). 같은 종결어 3번 연속 금지, 문장 길이에 변화
+- 활동을 나열하지 말고 가장 두드러진 장면 1~2개를 깊게
+- 학생 자기평가 문장을 그대로 옮기지 말고 교사의 관찰 문장으로 바꿀 것
+- 자료에 없는 사실은 만들지 말 것. 더 좋은 문장에 정보가 필요하면 그 자리에 [보강: 확인할 내용]을 남길 것
+- 교외 수상·자격·사교육·특정 대학명은 쓰지 않음`;
+const drawPicks = () => {
+  const rs = recsOf(cur);
+  $('#dPick').innerHTML = rs.length ? rs.map((r, i) => `<label class="pick"><input type="checkbox" data-i="${i}"><span><b>${esc(r.kind)} · ${esc(r.detail)} · ${esc(r.act)}</b>${r.checked ? ' ✓' : ''}<br>${esc(r.did)}</span></label>`).join('') : '<p class="hint">이 학생의 기록이 없음</p>';
+};
+const autoPick = () => {
+  const a = $('#dArea').value, s = $('#dSubj').value, rs = recsOf(cur);
+  $('#dPick').querySelectorAll('input').forEach(c => { const r = rs[+c.dataset.i];
+    c.checked = a === 'beh' ? true : a === 'club' ? r.kind === '동아리' : (r.kind === '교과' && r.detail === s); });
+};
+const renderDraft = () => {
+  if (!cur) return;
+  const a = $('#dArea').value, A = AREAS[a], s = $('#dSubj').value, rs = recsOf(cur);
+  $('#dSubjBox').classList.toggle('hidden', a !== 'subject');
+  const picked = [...$('#dPick').querySelectorAll('input:checked')].map(c => rs[+c.dataset.i]);
+  const memo = $('#memo') ? $('#memo').value : '';
+  const obs = memo.split('\n').map(x => x.trim()).filter(Boolean);
+  const std = $('#dStd').value.split('\n').map(x => x.trim()).filter(Boolean);
+  const lens = a === 'subject' ? (LENS[s] || '그 교과가 길러 주는 사고와 탐구 과정') : a === 'club' ? '동아리의 성격에 맞는 탐구·제작·운영의 언어' : '학습, 관계, 공동체(배려·나눔·협력·규칙 준수) 중 2영역 이상';
+  const head = a === 'subject' ? `[기록 영역] ${A.full} / 중학교 ${s} / ${A.len}${std.length ? '\n[관련 성취기준]\n' + std.map(x => '- ' + x).join('\n') : ''}` : `[기록 영역] ${A.full} / ${A.len}`;
+  const mat = `[교사 관찰]\n${obs.length ? obs.map(o => '- ' + o).join('\n') : '- (교사 관찰을 1줄 이상 넣으면 초안의 질이 크게 올라감)'}\n\n[학생 자기평가]\n${picked.length ? picked.map(x => `- (${x.kind} ${x.detail} | ${x.act}${x.roles ? ' | 역할: ' + x.roles : ''})\n  한 일: ${x.did}\n  어려움과 해결: ${x.hard}\n  달라진 점: ${x.chg}`).join('\n') : '- (선택한 기록 없음)'}`;
+  $('#pOut').textContent = `너는 중학교 학교생활기록부를 25년간 써 온 교사다. 아래 자료로 '${A.full}' 초안을 작성하라. 교사가 이 초안을 고쳐서 최종본을 완성한다.
+
+${head}
+
+${mat}
+
+[잘 쓴 기록의 조건]
+1. 장면으로: "적극적, 성실함, 뛰어남" 같은 평가어 대신 관찰한 행동을 쓸 것
+2. 과정으로: 시도 → 어려움 → 해결의 흐름이 보이게
+3. 변화로: 활동 전후로 달라진 생각이나 할 수 있게 된 것을 담을 것 (없으면 억지로 만들지 말 것)
+4. 교과의 말로: ${lens}
+5. 이 학생만의 것으로: 다른 학생에게 붙일 수 없는 선택·방법·관점을 1개 이상
+
+[문단 구조 참고]
+${A.plain}
+
+${RULESTXT}
+
+[출력]
+A안: 과정 중심
+B안: 성장·변화 중심 (A안과 문장 구성을 다르게)
+문장별 근거: 각 문장이 교사 관찰과 자기평가 중 무엇에서 왔는지
+보강 질문 3개: 교사가 답하면 기록이 가장 좋아지는 질문
+각 안의 글자 수`;
+};
+$('#dArea').onchange = () => { autoPick(); renderDraft(); };
+$('#dSubj').onchange = () => { autoPick(); renderDraft(); };
+$('#dStd').addEventListener('input', renderDraft);
+$('#dPick').addEventListener('change', renderDraft);
+$('#pCopy').onclick = () => {
+  const text = $('#pOut').textContent, b = $('#pCopy'), done = m => { b.textContent = m; setTimeout(() => b.textContent = '프롬프트 복사', 1600); };
+  const legacy = () => { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} t.remove(); done(ok ? '복사됨' : '직접 선택해 복사하세요'); };
+  try { navigator.clipboard.writeText(text).then(() => done('복사됨'), legacy); } catch (e) { legacy(); }
+};
+}
+</script>
+</body>
+</html>

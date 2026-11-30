@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--stage:#00703e;--deep:#004e2a;--ink:#263029;--mute:#5e6762;--pale:#f1f6f2;--light:#d7ebdd;--green:#00703e;--yel:#fbae40;--org:#f26b43;--line:#d5ddd7}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--stage);color:var(--ink);font:16px/1.6 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+header{position:relative;overflow:hidden;padding:22px 18px 18px;color:#fff}
+header::after{content:"";position:absolute;width:300px;height:300px;right:-120px;top:-170px;border-radius:50%;border:50px solid rgba(255,255,255,.08);pointer-events:none}
+header .in,main{max-width:640px;margin:0 auto}
+header .in{position:relative;z-index:1}
+.badge{display:inline-block;background:var(--yel);color:var(--ink);font-weight:700;font-size:13px;padding:3px 12px;border-radius:999px}
+h1{font-size:28px;line-height:1.15;margin:10px 0 4px;font-weight:800}
+.who{font-size:14px;opacity:.9;min-height:1.5em}
+.tabs{display:flex;gap:6px;margin-top:14px}
+.tabs button{flex:1;min-height:44px;border:0;border-radius:999px;background:rgba(255,255,255,.15);color:#fff;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--deep)}
+.out{position:absolute;right:0;top:0;min-height:36px;padding:0 14px;border:1.5px solid rgba(255,255,255,.6);background:transparent;color:#fff;border-radius:999px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+main{background:#fff;border-radius:24px 24px 0 0;padding:20px 18px 48px;min-height:75vh}
+.intro{font-size:14px;color:var(--mute);background:var(--pale);border-radius:12px;padding:10px 12px;margin:0}
+label,.lab{display:block;font-weight:700;font-size:15px;margin:18px 0 6px}
+.req{color:var(--org)}
+select,input,textarea{width:100%;font-family:inherit;font-size:16px;line-height:1.5;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+textarea{min-height:96px;resize:vertical}
+textarea:focus,input:focus,select:focus{outline:3px solid #b9dcc6;border-color:var(--green)}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.seg{display:flex;border:1.5px solid var(--green);border-radius:999px;padding:3px}
+.seg button{flex:1;min-height:44px;border:0;border-radius:999px;background:#fff;color:var(--green);font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--green);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;padding:0 14px;border:1.5px solid var(--green);background:#fff;color:var(--green);border-radius:999px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--green);color:#fff}
+.coach{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;align-items:center}
+.coach i{font-style:normal;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.coach i.on{background:var(--green);border-color:var(--green);color:#fff}
+.coach small{flex-basis:100%;font-size:13px;color:var(--mute)}
+.coach small.good{color:var(--green);font-weight:700}
+.submit{width:100%;min-height:54px;margin-top:24px;border:0;border-radius:999px;background:var(--green);color:#fff;font-family:inherit;font-size:17px;font-weight:800;cursor:pointer}
+.submit:disabled{opacity:.55;cursor:wait}
+.msg{margin-top:12px;padding:12px 14px;border-radius:12px;font-weight:700;display:none}
+.msg.ok{display:block;background:var(--light);color:var(--deep)}
+.msg.err{display:block;background:#fde6df;color:#a33a1c}
+.card{background:var(--pale);border-radius:16px;padding:14px 16px;margin-bottom:10px;font-size:14px}
+.card b{display:block;color:var(--green);font-size:13px;margin-bottom:2px}
+.card small{color:var(--mute)}
+.empty{color:var(--mute);text-align:center;padding:48px 8px}
+.login{max-width:420px;margin:8px auto 0}
+.login h2{font-size:22px;margin:0 0 4px;font-weight:800}
+.login p{margin:0 0 6px;color:var(--mute);font-size:14px}
+.closed{background:#fff4e0;color:#7a4a00;border-radius:12px;padding:10px 12px;font-weight:700;margin:0 0 8px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+ <div class="in">
+  <span class="badge">활동 기록지</span>
+  <h1 id="title">오늘 활동 돌아보기</h1>
+  <button type="button" class="out hidden" id="out">로그아웃</button>
+  <div class="who" id="who">학번, 이름, 비밀번호로 들어와요</div>
+  <div class="tabs hidden" id="tabs"><button type="button" id="tWrite" aria-pressed="true">기록하기</button><button type="button" id="tMine" aria-pressed="false">내 기록</button></div>
+ </div>
+</header>
+<main>
+ <form id="login" class="login" autocomplete="off" novalidate>
+  <h2>들어가기</h2>
+  <p>처음이면 비밀번호를 새로 만들어요. 다음부터 같은 학번·이름·비밀번호로 들어오면 내 기록을 볼 수 있어요.</p>
+  <label for="lid">학번 <span class="req">*</span></label><input id="lid" type="text" inputmode="numeric" placeholder="예: 10101">
+  <label for="lname">이름 <span class="req">*</span></label><input id="lname" type="text" placeholder="예: 김하준">
+  <label for="lpw">비밀번호 <span class="req">*</span></label><input id="lpw" type="password" placeholder="4~20자">
+  <div id="pw2Box" class="hidden"><label for="lpw2">비밀번호 확인 <span class="req">*</span></label><input id="lpw2" type="password" placeholder="같은 비밀번호를 한 번 더"></div>
+  <button class="submit" type="submit" id="lgo">들어가기</button>
+  <div class="msg" id="lmsg" role="status" aria-live="polite"></div>
+  <p style="margin-top:14px">비밀번호를 잊으면 선생님께 초기화를 부탁하세요.</p>
+ </form>
+
+ <form id="f" class="hidden" autocomplete="off" novalidate>
+  <p class="closed hidden" id="closed">지금은 기록을 받지 않아요. 써 둔 내용은 이 기기에 임시로 남아요.</p>
+  <p class="intro">느낀 점보다 <b>내가 실제로 한 일</b>을 써요. 이 기록은 선생님의 관찰과 함께 참고 자료로만 쓰이며, 생활기록부에 그대로 옮겨지지 않아요.</p>
+  <span class="lab">무엇에 대한 기록인가요? <span class="req">*</span></span>
+  <div class="seg" id="kind" role="group" aria-label="구분"><button type="button" aria-pressed="true">교과</button><button type="button" aria-pressed="false">동아리</button><button type="button" aria-pressed="false">행동</button></div>
+  <label for="detail" id="detailLab">교과 <span class="req">*</span></label><select id="detail"></select>
+  <label for="act">활동명 <span class="req">*</span></label><input id="act" type="text" maxlength="100" placeholder="예: 엔트리 도서 대출 프로그램 만들기">
+  <span class="lab">내 역할 <span class="req">*</span></span><div class="chips" id="roles"></div>
+  <input id="roleEtc" type="text" placeholder="기타 역할이 있으면 적어요 (선택)" style="margin-top:8px">
+  <label for="did">내가 한 일 <span class="req">*</span></label><textarea id="did" placeholder="나는 ___을(를) 하기 위해 ___ 방법을 사용했다."></textarea><div class="coach" id="c-did"></div>
+  <label for="hard">어려웠던 점과 해결 방법 <span class="req">*</span></label><textarea id="hard" placeholder="처음에 ___ 문제가 생겨서 ___(으)로 바꿨다."></textarea><div class="coach" id="c-hard"></div>
+  <label for="chg">달라진 점 <span class="req">*</span></label><textarea id="chg" placeholder="전에는 ___라고 생각했는데, 지금은 ___."></textarea><div class="coach" id="c-chg"></div>
+  <label for="more">더 해 보고 싶은 것</label><textarea id="more" style="min-height:64px" placeholder="선택"></textarea>
+  <label for="link">결과물 링크</label><input id="link" type="url" placeholder="패들렛, 작품 주소 등 (선택)">
+  <span class="lab">AI 사용 <span class="req">*</span></span><div class="chips" id="ai"></div>
+  <div id="aiBox" class="hidden"><label for="aiDetail">어떤 AI에 무엇을 물어봤나요?</label><textarea id="aiDetail" style="min-height:64px"></textarea></div>
+  <button class="submit" type="submit" id="go">제출하기</button>
+  <div class="msg" id="msg" role="status" aria-live="polite"></div>
+ </form>
+
+ <section id="mine" class="hidden"></section>
+</main>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ROLES = ['모둠장','자료 조사','제작·코딩','측정·실험','기록','디자인','발표','테스트·점검'];
+const AIS = ['사용 안 함','아이디어 얻기','자료 검색·정리','문장 다듬기','코드·제작 도움'];
+const ACT_HINT = { '교과': '예: 엔트리 도서 대출 프로그램 만들기', '동아리': '예: 화단 토양 산성도 탐구', '행동': '예: 분리수거 담당표 만들기' };
+const VERB = /만들|바꾸|바꿨|바꾼|측정|정리|찾|고치|고쳤|제안|비교|시험|조사|설계|실행|기록|나누|나눴|옮기|옮겼|분석|수정|발표|채취|점검|적었/;
+const CHG = /전에는|이제|알게|알았|달라|생각했는데|할 수 있|깨달|느꼈/;
+const RULES = {
+  did:  t => [['구체적 행동', VERB.test(t)], ['방법', /(위해|하려고|으로|로 )/.test(t)], ['충분한 길이', t.trim().length >= 30]],
+  hard: t => [['어려움', /문제|어려|안 돼|안돼|달라서|부족|복잡|막/.test(t)], ['해결', /해서|바꿨|고쳤|정했|찾아|제안|줄이|맞추/.test(t)], ['충분한 길이', t.trim().length >= 30]],
+  chg:  t => [['전과 후', /전에는|처음에는|생각했는데|이제|지금은/.test(t)], ['알게 된 것', CHG.test(t)], ['충분한 길이', t.trim().length >= 20]]
+};
+const TIP = { did: '무엇을 하려고, 어떤 방법을 썼는지 써 보세요.', hard: '처음에 어떤 문제가 있었고, 그래서 무엇을 바꿨나요?', chg: '활동 전과 지금, 생각이나 할 수 있는 것이 어떻게 달라졌나요?' };
+const run = () => google.script.run;
+let cfg = null, token = null, KEY = 'actlog-draft';
+
+/* ---------- 구분 · 세부 ---------- */
+const kind = () => $('#kind [aria-pressed=true]').textContent;
+const setKind = k => {
+  $('#kind').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.textContent === k));
+  const list = cfg ? { '교과': cfg.subjects, '동아리': cfg.clubs, '행동': cfg.behs }[k] : [];
+  $('#detailLab').innerHTML = { '교과': '교과', '동아리': '동아리', '행동': '영역' }[k] + ' <span class="req">*</span>';
+  $('#detail').innerHTML = list.length ? list.map(x => `<option>${esc(x)}</option>`).join('') : '<option value="">(선생님이 아직 정하지 않음)</option>';
+  if (k === '동아리' && cfg && cfg.club && list.includes(cfg.club)) $('#detail').value = cfg.club;
+  $('#act').placeholder = ACT_HINT[k];
+};
+$('#kind').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { setKind(b.textContent); save(); } });
+$('#detail').addEventListener('change', save);
+$('#act').addEventListener('input', save);
+
+/* ---------- 칩 ---------- */
+const makeChips = (el, list) => { el.innerHTML = list.map(x => `<button type="button" class="chip" aria-pressed="false">${esc(x)}</button>`).join(''); };
+const picked = el => [...el.querySelectorAll('.chip[aria-pressed=true]')].map(b => b.textContent);
+makeChips($('#roles'), ROLES); makeChips($('#ai'), AIS);
+$('#roles').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); save(); });
+$('#ai').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  const all = [...$('#ai').querySelectorAll('.chip')];
+  if (b.textContent === '사용 안 함') all.forEach(c => c.setAttribute('aria-pressed', c === b));
+  else { all[0].setAttribute('aria-pressed', 'false'); b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); }
+  aiBox(); save();
+});
+const aiBox = () => $('#aiBox').classList.toggle('hidden', !picked($('#ai')).some(x => x !== '사용 안 함'));
+
+/* ---------- 코칭 ---------- */
+const resetGo = () => { $('#go').disabled = false; $('#go').textContent = '제출하기'; delete $('#go').dataset.confirm; };
+const coach = k => {
+  const r = RULES[k]($('#' + k).value), all = r.every(x => x[1]);
+  $('#c-' + k).innerHTML = r.map(([n, ok]) => `<i class="${ok ? 'on' : ''}">${n}</i>`).join('') +
+    (all ? '<small class="good">좋아요. 선생님이 이 장면을 기록할 수 있어요.</small>' : `<small>${TIP[k]}</small>`);
+};
+['did','hard','chg'].forEach(k => $('#' + k).addEventListener('input', () => { coach(k); save(); if ($('#go').dataset.confirm) resetGo(); }));
+['more','link','aiDetail','roleEtc'].forEach(id => $('#' + id).addEventListener('input', save));
+
+/* ---------- 임시 저장 (이 기기에만) ---------- */
+const FIELDS = ['act','did','hard','chg','more','link','aiDetail','roleEtc'];
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({ kind: kind(), detail: $('#detail').value, f: Object.fromEntries(FIELDS.map(id => [id, $('#' + id).value])), roles: picked($('#roles')), ai: picked($('#ai')) })); } catch (e) {}
+}
+function restore() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!d) return;
+    if (d.kind) setKind(d.kind);
+    if (d.detail && [...$('#detail').options].some(o => o.value === d.detail)) $('#detail').value = d.detail;
+    FIELDS.forEach(id => { if (d.f && d.f[id]) $('#' + id).value = d.f[id]; });
+    $('#roles').querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', (d.roles || []).includes(b.textContent)));
+    $('#ai').querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', (d.ai || []).includes(b.textContent)));
+    aiBox();
+  } catch (e) {}
+}
+const clearDraft = () => { try { localStorage.removeItem(KEY); } catch (e) {} };
+
+/* ---------- 로그인 ---------- */
+try { token = sessionStorage.getItem('actlog-token'); } catch (e) {}
+const lmsg = (t, ok) => { const m = $('#lmsg'); m.textContent = t; m.className = 'msg ' + (ok ? 'ok' : 'err'); };
+const enter = c => {
+  cfg = c; token = c.token; KEY = 'actlog-draft-' + c.id;
+  try { sessionStorage.setItem('actlog-token', token); } catch (e) {}
+  $('#title').textContent = c.title || '오늘 활동 돌아보기';
+  $('#who').textContent = `${c.id} ${c.name} 학생`;
+  $('#closed').classList.toggle('hidden', c.open);
+  $('#login').classList.add('hidden');
+  $('#tabs').classList.remove('hidden'); $('#out').classList.remove('hidden');
+  resetGo(); $('#msg').className = 'msg';
+  setKind('교과'); restore(); ['did','hard','chg'].forEach(coach); tab('write');
+};
+const leave = text => {
+  cfg = null; token = null;
+  try { sessionStorage.removeItem('actlog-token'); } catch (e) {}
+  $('#f').classList.add('hidden'); $('#mine').classList.add('hidden'); $('#tabs').classList.add('hidden'); $('#out').classList.add('hidden');
+  $('#login').classList.remove('hidden'); $('#who').textContent = '학번, 이름, 비밀번호로 들어와요';
+  $('#lpw').value = ''; $('#lpw2').value = ''; $('#pw2Box').classList.add('hidden'); $('#lgo').textContent = '들어가기';
+  if (text) lmsg(text, true); else $('#lmsg').className = 'msg';
+};
+$('#login').addEventListener('submit', e => {
+  e.preventDefault();
+  const p = { id: $('#lid').value.trim(), name: $('#lname').value.trim(), pw: $('#lpw').value, pw2: $('#pw2Box').classList.contains('hidden') ? '' : $('#lpw2').value };
+  if (!p.id || !p.name || !p.pw) return lmsg('학번, 이름, 비밀번호를 모두 입력해 주세요.');
+  $('#lgo').disabled = true; $('#lgo').textContent = '확인하는 중…';
+  run().withSuccessHandler(r => {
+    $('#lgo').disabled = false; $('#lgo').textContent = '들어가기';
+    if (r && r.ok) { $('#lmsg').className = 'msg'; enter(r); return; }
+    if (r && r.first) { $('#pw2Box').classList.remove('hidden'); $('#lgo').textContent = '비밀번호 만들고 들어가기'; }
+    lmsg((r && r.msg) || '들어가지 못했어요.', !!(r && r.first && !p.pw2));
+  }).withFailureHandler(err => { $('#lgo').disabled = false; $('#lgo').textContent = '들어가기'; lmsg((err && err.message) || '연결에 실패했어요.'); }).stLogin(p);
+});
+$('#out').onclick = () => { if (token) run().stLogout(token); leave('로그아웃했어요.'); };
+const expired = err => { const t = (err && err.message) || ''; if (/만료/.test(t)) { leave(t); return true; } return false; };
+if (token) run().withSuccessHandler(r => { if (r && r.ok) enter(r); }).stResume(token);
+
+/* ---------- 제출 ---------- */
+const msg = (t, ok) => { const m = $('#msg'); m.textContent = t; m.className = 'msg ' + (ok ? 'ok' : 'err'); };
+$('#f').addEventListener('submit', e => {
+  e.preventDefault();
+  const roles = picked($('#roles')); if ($('#roleEtc').value.trim()) roles.push($('#roleEtc').value.trim());
+  const v = { kind: kind(), detail: $('#detail').value, act: $('#act').value.trim(), roles: roles.join(', '),
+    did: $('#did').value.trim(), hard: $('#hard').value.trim(), chg: $('#chg').value.trim(),
+    more: $('#more').value.trim(), link: $('#link').value.trim(),
+    ai: [picked($('#ai')).join(', '), $('#aiDetail').value.trim()].filter(Boolean).join(' / ') };
+  if (!v.detail) return msg('선생님이 아직 항목을 정하지 않았어요.');
+  if (!v.act) return msg('활동명을 써 주세요.');
+  if (!v.roles) return msg('내 역할을 하나 이상 골라 주세요.');
+  if (!v.did || !v.hard || !v.chg) return msg('서술 세 칸을 모두 써 주세요.');
+  if (!picked($('#ai')).length) return msg('AI 사용 여부를 골라 주세요.');
+  const weak = ['did','hard','chg'].filter(k => !RULES[k]($('#' + k).value).every(x => x[1]));
+  if (weak.length && !$('#go').dataset.confirm) {
+    $('#go').dataset.confirm = '1'; $('#go').textContent = '그래도 제출하기';
+    return msg('초록 표시가 모두 켜지지 않은 칸이 있어요. 조금 더 써 보거나, 이대로 제출하려면 한 번 더 누르세요.');
+  }
+  $('#go').disabled = true; $('#go').textContent = '제출하는 중…';
+  run().withSuccessHandler(() => {
+    msg('제출했어요. 수고했어요!', true);
+    FIELDS.forEach(id => $('#' + id).value = '');
+    $('#roles').querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', 'false'));
+    $('#ai').querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', 'false'));
+    aiBox(); clearDraft(); ['did','hard','chg'].forEach(coach); resetGo();
+  }).withFailureHandler(err => {
+    if (expired(err)) return;
+    msg((err && err.message) || '제출하지 못했어요. 다시 눌러 주세요.'); resetGo();
+  }).stSubmit(token, v);
+});
+
+/* ---------- 탭 ---------- */
+const tab = w => {
+  $('#tWrite').setAttribute('aria-pressed', w === 'write'); $('#tMine').setAttribute('aria-pressed', w === 'mine');
+  if (!cfg) return;
+  $('#f').classList.toggle('hidden', w !== 'write'); $('#mine').classList.toggle('hidden', w !== 'mine');
+  if (w !== 'mine') return;
+  $('#mine').innerHTML = '<p class="empty">불러오는 중…</p>';
+  run().withSuccessHandler(list => {
+    $('#mine').innerHTML = list && list.length ? list.map(x => `<div class="card"><b>${esc(x.kind)} · ${esc(x.detail)} · ${esc(x.act)}</b><small>${esc(x.time)}</small><br>한 일: ${esc(x.did)}<br>어려움·해결: ${esc(x.hard)}<br>달라진 점: ${esc(x.chg)}</div>`).join('') : '<p class="empty">아직 제출한 기록이 없어요.</p>';
+  }).withFailureHandler(err => { if (expired(err)) return; $('#mine').innerHTML = `<p class="empty">${esc((err && err.message) || '불러오지 못했어요.')}</p>`; }).stMine(token);
+};
+$('#tWrite').onclick = () => tab('write'); $('#tMine').onclick = () => tab('mine');
+}
+</script>
+</body>
+</html>

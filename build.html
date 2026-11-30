@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>자기평가 앱 만들기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--stage:light-dark(#00703e,#0b2a1a);--deep:light-dark(#004e2a,#06200f);--sheet:light-dark(#ffffff,#111d16);--ink:light-dark(#263029,#e6eee8);--mute:light-dark(#5e6762,#a3b2a8);--pale:light-dark(#f1f6f2,#18291f);--light:light-dark(#d7ebdd,#1f3a2a);--green:light-dark(#00703e,#4cc583);--yel:#fbae40;--org:light-dark(#f26b43,#ff8a63);--ring:light-dark(#eef3ef,#15241b);--line:light-dark(#d5ddd7,#2a3d31);--code:light-dark(#f6f8f6,#0c1610)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--stage);color:var(--ink);font:16px/1.7 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto}
+header{position:relative;overflow:hidden;padding:clamp(24px,4vw,44px) max(5vw,16px) clamp(22px,3vw,32px);color:#fff}
+header::before{content:"";position:absolute;width:520px;height:520px;right:-140px;top:-300px;border-radius:50%;border:clamp(40px,6vw,80px) solid rgba(255,255,255,.07);pointer-events:none}
+header .wrap{position:relative;z-index:1}
+.back{color:#fff;font-weight:700;font-size:14px;text-decoration:none;opacity:.9;display:inline-flex;align-items:center;min-height:44px}
+.back:hover{opacity:1;text-decoration:underline}
+.badge{display:inline-block;background:var(--yel);color:#263029;font-weight:700;font-size:14px;padding:4px 14px;border-radius:999px;margin:4px 0 12px}
+h1{font-size:clamp(30px,4.6vw,44px);line-height:1.12;letter-spacing:-.02em;margin:0 0 10px;font-weight:800}
+.lede{margin:0;color:rgba(255,255,255,.88);max-width:62ch}
+main{position:relative;overflow:hidden;background:var(--sheet);border-radius:28px;margin:0 max(2.5vw,10px);padding:clamp(24px,3.5vw,44px) max(3vw,16px)}
+main::after{content:"";position:absolute;width:420px;height:420px;right:-170px;top:-210px;border-radius:50%;border:70px solid var(--ring);pointer-events:none}
+main>.wrap{position:relative;z-index:1}
+h2{font-size:clamp(22px,2.8vw,28px);line-height:1.2;letter-spacing:-.02em;margin:40px 0 12px;font-weight:800}
+h2:first-child{margin-top:0}
+h3{font-size:18px;margin:0 0 6px;font-weight:800}
+p{margin:0 0 10px}
+a{color:var(--green)}
+.mute{color:var(--mute)}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0 6px}
+.flow div{background:var(--pale);border-radius:16px;padding:14px;position:relative}
+.flow b{display:block;color:var(--green);font-size:15px;margin-bottom:2px}
+.flow span{font-size:14px;color:var(--mute);line-height:1.55;display:block}
+.flow div:not(:last-child)::after{content:"→";position:absolute;right:-10px;top:50%;transform:translate(50%,-50%);color:var(--green);font-weight:800;z-index:1}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.facts div{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px}
+.facts b{display:block;font-size:15px}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+ol.steps>li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:18px 0;border-top:1px solid var(--line)}
+ol.steps>li::before{content:counter(s);width:44px;height:44px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:800;font-size:19px}
+.steps ul{margin:6px 0 8px;padding-left:20px}
+.steps li li{margin:2px 0}
+.path{display:inline-block;background:var(--pale);border-radius:8px;padding:0 8px;font-weight:700;font-size:15px;white-space:nowrap}
+kbd,code{font-family:ui-monospace,Consolas,"D2Coding",monospace;font-size:.92em;background:var(--pale);border-radius:6px;padding:1px 6px}
+.tip{background:var(--pale);border-left:4px solid var(--yel);border-radius:0 12px 12px 0;padding:10px 14px;font-size:15px;margin:8px 0}
+.warn{border-left-color:var(--org)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.tabs button,.copy{font-family:inherit;font-size:14px;font-weight:700;min-height:44px;padding:0 16px;border:1.5px solid var(--green);background:var(--sheet);color:var(--green);border-radius:999px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--green);color:#fff}
+.copy{background:var(--green);color:#fff}
+.tabs button:focus-visible,.copy:focus-visible,.back:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.codebox{margin-top:10px;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--code)}
+.codebar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:8px 10px 8px 14px;border-bottom:1px solid var(--line);font-size:14px}
+.codebar b{font-family:ui-monospace,Consolas,monospace}
+textarea.code{display:block;width:100%;height:340px;border:0;margin:0;padding:12px 14px;background:transparent;color:var(--ink);font:13px/1.55 ui-monospace,Consolas,"D2Coding",monospace;resize:vertical;white-space:pre;overflow:auto;tab-size:2}
+textarea.code:focus{outline:3px solid color-mix(in srgb,var(--green) 45%,transparent);outline-offset:-3px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+th{background:var(--green);color:#fff;white-space:nowrap}
+.scroll{overflow-x:auto}
+.checks{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.checks li{background:var(--pale);border-radius:12px;padding:10px 14px 10px 40px;position:relative;font-size:15px}
+.checks li::before{content:"✓";position:absolute;left:14px;top:10px;color:var(--green);font-weight:800}
+details{border-top:1px solid var(--line)}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:700}
+details>div{padding:0 0 14px;font-size:15px}
+footer{color:rgba(255,255,255,.8);font-size:13px;padding:22px max(5vw,16px) 30px}
+@media(max-width:860px){.flow{grid-template-columns:minmax(0,1fr)}.flow div:not(:last-child)::after{content:"↓";right:50%;top:auto;bottom:-10px;transform:translate(50%,50%)}.facts{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){main{border-radius:20px}ol.steps>li{grid-template-columns:36px minmax(0,1fr);gap:10px}ol.steps>li::before{width:36px;height:36px;font-size:16px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <a class="back" href="index.html#student">← 생기부 AI 실습실로 돌아가기</a><br>
+  <span class="badge">직접 만들기 · 구글 시트 + 앱스 스크립트</span>
+  <h1>우리 학교 학생 자기평가 앱 만들기</h1>
+  <p class="lede">실습실 3단계에서 써 본 자기평가 앱을 선생님의 구글 시트에 직접 만듭니다. 학생은 학번·이름·비밀번호로 들어와 교과, 동아리, 행동 기록을 남기고, 선생님은 교사 화면에서 학생별로 확인한 뒤 AI 초안 프롬프트를 바로 만듭니다.</p>
+ </div>
+</header>
+
+<main>
+<div class="wrap">
+
+<h2>한눈에 보기</h2>
+<div class="flow">
+ <div><b>학생</b><span>학번, 이름, 비밀번호로 접속. 처음엔 비밀번호를 직접 만듦</span></div>
+ <div><b>기록하기</b><span>교과·동아리·행동 중 고르고 세 칸을 코칭 받으며 작성</span></div>
+ <div><b>선생님 시트</b><span>'기록' 탭에 한 줄씩 쌓임. 시트는 선생님만 봄</span></div>
+ <div><b>교사 화면</b><span>학생별 모아보기, 확인 표시, 관찰 메모</span></div>
+ <div><b>초안 프롬프트</b><span>기록과 관찰로 프롬프트 완성, 복사해 AI에 붙여 넣기</span></div>
+</div>
+<div class="facts">
+ <div><b>걸리는 시간</b>처음 한 번 20~30분</div>
+ <div><b>필요한 것</b>구글 계정 1개 (학생은 구글 계정 없어도 됨)</div>
+ <div><b>비용</b>없음. 서버 없이 구글 시트에서 동작</div>
+</div>
+<p class="tip warn" style="margin-top:14px"><b>먼저 확인하세요.</b> 학생 개인정보를 다루는 도구이므로, 학교의 개인정보 처리 절차와 업무용 계정 사용 규정에 맞는지 관리자(정보부장 등)와 먼저 확인합니다.</p>
+
+<h2>만드는 순서</h2>
+<ol class="steps">
+ <li><div>
+  <h3>새 구글 시트 만들기</h3>
+  <p>구글 드라이브에서 <span class="path">새로 만들기 › Google 스프레드시트</span>를 누르고 이름을 정합니다. (예: <b>2026 1학년 활동 기록</b>) 학교 업무용 계정을 쓰는 것이 좋습니다.</p>
+ </div></li>
+ <li><div>
+  <h3>앱스 스크립트 열기</h3>
+  <p>시트 메뉴에서 <span class="path">확장 프로그램 › Apps Script</span>를 누릅니다. 새 탭에 편집기가 열리고 <code>Code.gs</code> 파일이 하나 보입니다. 프로젝트 이름(왼쪽 위 '제목 없는 프로젝트')도 '활동 기록 앱'처럼 바꿔 두세요.</p>
+ </div></li>
+ <li><div>
+  <h3>코드 세 파일 붙여 넣기</h3>
+  <ul>
+   <li><b>Code.gs</b>: 편집기에 있던 내용을 모두 지우고 아래 Code.gs를 붙여 넣습니다.</li>
+   <li><b>Student</b>: 왼쪽 '파일' 옆 <span class="path">＋ › HTML</span>을 누르고 이름을 <code>Student</code>로 정한 뒤, 기본 내용을 지우고 붙여 넣습니다.</li>
+   <li><b>Teacher</b>: 같은 방법으로 <code>Teacher</code> HTML 파일을 만들고 붙여 넣습니다.</li>
+  </ul>
+  <p>파일 이름은 대소문자까지 정확히 <code>Student</code>, <code>Teacher</code>여야 합니다 (.html은 자동으로 붙음). 다 붙였으면 저장(💾 또는 <kbd>Ctrl</kbd>+<kbd>S</kbd>)합니다.</p>
+  <div class="tabs" role="tablist" aria-label="코드 파일">
+   <button role="tab" aria-selected="true" aria-controls="box-Code" id="tab-Code">Code.gs</button>
+   <button role="tab" aria-selected="false" aria-controls="box-Student" id="tab-Student">Student.html</button>
+   <button role="tab" aria-selected="false" aria-controls="box-Teacher" id="tab-Teacher">Teacher.html</button>
+  </div>
+  <div class="codebox" role="tabpanel" id="box-Code" aria-labelledby="tab-Code">
+   <div class="codebar"><span><b>Code.gs</b> <span class="mute lines"></span></span><button class="copy" data-for="src-Code">Code.gs 복사</button></div>
+   <textarea class="code" id="src-Code" data-src="Code.gs" readonly spellcheck="false" aria-label="Code.gs 코드">/**
+ * 학생 활동 기록 앱 (생기부 AI 실습실 · 직접 만들기)
+ *
+ * 만드는 법 (자세한 안내는 실습실의 '우리 학교 앱 만들기' 페이지)
+ *  1. 새 구글 시트 &gt; 확장 프로그램 &gt; Apps Script
+ *  2. 이 파일(Code.gs)과 Student, Teacher 두 HTML 파일을 붙여 넣고 저장
+ *  3. 시트를 새로고침 &gt; '활동 기록 앱' 메뉴 &gt; 1. 처음 준비하기, 2. 교사 비밀번호 정하기
+ *  4. 배포 &gt; 새 배포 &gt; 웹 앱 (실행: 나 / 액세스: 모든 사용자)
+ *  5. 학생 주소: 웹 앱 주소  /  교사 주소: 웹 앱 주소 끝에 ?page=teacher
+ *
+ * 저장 위치: 이 시트의 '설정', '명단', '기록', '계정'(숨김) 탭
+ * 학생 비밀번호는 학생이 첫 접속 때 직접 만들고, 솔트 + SHA-256 해시로만 저장함
+ */
+const SH = { set: '설정', roster: '명단', rec: '기록', acc: '계정' };
+const REC_HEAD = ['제출 시각', '학번', '이름', '구분', '세부', '활동명', '내 역할', '내가 한 일',
+  '어려웠던 점과 해결 방법', '달라진 점', '더 해 보고 싶은 것', '결과물 링크', 'AI 사용', '교사 확인', '기록 ID'];
+const KINDS = ['교과', '동아리', '행동'];
+const SESSION_SEC = 6 * 60 * 60;   // 로그인 유지 6시간
+const MAX_FAIL = 5;                // 비밀번호 5번 틀리면
+const LOCK_SEC = 10 * 60;          // 10분 잠금
+
+/* ================= 화면 ================= */
+
+function doGet(e) {
+  const teacher = !!(e &amp;&amp; e.parameter &amp;&amp; e.parameter.page === 'teacher');
+  const title = settings_().title;
+  return HtmlService.createHtmlOutputFromFile(teacher ? 'Teacher' : 'Student')
+    .setTitle(teacher ? title + ' · 교사 화면' : title)
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('활동 기록 앱')
+    .addItem('1. 처음 준비하기', 'setup')
+    .addItem('2. 교사 비밀번호 정하기', 'setTeacherPassword')
+    .addSeparator()
+    .addItem('학생 비밀번호 초기화', 'resetStudentPrompt')
+    .addToUi();
+}
+
+/* ================= 교사가 시트 메뉴에서 실행 ================= */
+
+/** 처음 1회: 설정, 명단, 기록, 계정(숨김) 탭을 만든다. 이미 있으면 건드리지 않는다. */
+function setup() {
+  const ss = SpreadsheetApp.getActive();
+  if (!ss.getSheetByName(SH.set)) {
+    const s = ss.insertSheet(SH.set, 0);
+    s.getRange(1, 1, 6, 3).setValues([
+      ['항목', '값', '설명'],
+      ['앱 이름', '활동 기록지', '학생 화면 맨 위에 보이는 이름'],
+      ['교과', '국어, 수학, 사회, 역사, 도덕, 과학, 기술·가정, 정보, 영어, 체육, 음악, 미술', '학생이 고르는 교과 (쉼표로 구분)'],
+      ['동아리', '과학탐구반, 방송반', '학생이 고르는 동아리 (쉼표로 구분)'],
+      ['행동', '학급활동, 봉사·나눔, 생활·관계, 진로', '행동특성 참고용 기록 영역 (쉼표로 구분)'],
+      ['기록 받기', '열림', "'닫힘'으로 바꾸면 학생이 제출할 수 없음"]
+    ]);
+    s.getRange(1, 1, 1, 3).setFontWeight('bold');
+    s.setFrozenRows(1);
+    s.setColumnWidth(1, 110); s.setColumnWidth(2, 520); s.setColumnWidth(3, 300);
+  }
+  if (!ss.getSheetByName(SH.roster)) {
+    const r = ss.insertSheet(SH.roster, 1);
+    r.getRange('A:A').setNumberFormat('@');   // 학번을 글자로 (앞자리 0 보존)
+    r.getRange(1, 1, 3, 4).setValues([
+      ['학번', '이름', '동아리', '교사 관찰 메모'],
+      ['10101', '예시학생', '과학탐구반', ''],
+      ['10102', '예시학생2', '방송반', '']
+    ]);
+    r.getRange(1, 1, 1, 4).setFontWeight('bold');
+    r.setFrozenRows(1);
+    r.setColumnWidth(4, 420);
+  }
+  recSheet_();
+  accSheet_();
+  const text = "준비 완료. '명단' 탭의 예시 두 줄을 지우고 학생 학번과 이름을 넣으세요. 그다음 메뉴에서 '2. 교사 비밀번호 정하기'를 실행하세요.";
+  try { SpreadsheetApp.getUi().alert(text); } catch (err) { Logger.log(text); }
+}
+
+/** 교사 화면 비밀번호 (6자 이상). 시트에는 남지 않고 스크립트 속성에 해시로만 저장 */
+function setTeacherPassword() {
+  const ui = SpreadsheetApp.getUi();
+  const r = ui.prompt('교사 비밀번호 정하기', '교사 화면에 들어갈 비밀번호를 6자 이상 입력하세요.', ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  const pw = r.getResponseText();
+  if (pw.length &lt; 6) { ui.alert('6자 이상이어야 해요. 다시 실행해 주세요.'); return; }
+  const salt = Utilities.getUuid();
+  PropertiesService.getScriptProperties().setProperties({ TEACHER_SALT: salt, TEACHER_HASH: hash_(salt, pw) });
+  ui.alert('교사 비밀번호를 정했어요. 웹 앱 주소 끝에 ?page=teacher 를 붙여 들어가세요.');
+}
+
+function resetStudentPrompt() {
+  const ui = SpreadsheetApp.getUi();
+  const r = ui.prompt('학생 비밀번호 초기화', '초기화할 학번을 입력하세요.', ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  ui.alert(resetStudent_(r.getResponseText()));
+}
+
+/* ================= 학생 ================= */
+
+/** 로그인 또는 첫 접속 비밀번호 만들기. p = { id, name, pw, pw2 } */
+function stLogin(p) {
+  const id = String(p &amp;&amp; p.id || '').trim();
+  const name = norm_(p &amp;&amp; p.name);
+  const pw = String(p &amp;&amp; p.pw || '');
+  if (!id || !name || !pw) return { ok: false, msg: '학번, 이름, 비밀번호를 모두 입력해 주세요.' };
+
+  const cache = CacheService.getScriptCache();
+  const failKey = 'sfail_' + id;
+  const fails = Number(cache.get(failKey) || 0);
+  if (fails &gt;= MAX_FAIL) return { ok: false, msg: '여러 번 틀려서 10분 동안 들어갈 수 없어요. 잠시 후 다시 해 주세요.' };
+
+  const me = roster_().find(s =&gt; s.id === id &amp;&amp; norm_(s.name) === name);
+  if (!me) { cache.put(failKey, String(fails + 1), LOCK_SEC); return { ok: false, msg: '학번과 이름이 명단과 맞지 않아요.' }; }
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const sh = accSheet_();
+    const rows = sh.getLastRow() &lt; 2 ? [] : sh.getRange(2, 1, sh.getLastRow() - 1, 3).getDisplayValues();
+    const idx = rows.findIndex(r =&gt; r[0].trim() === id);
+    if (idx &lt; 0) {
+      if (pw.length &lt; 4 || pw.length &gt; 20) return { ok: false, first: true, msg: '처음 접속이에요. 비밀번호를 4~20자로 만들어 주세요.' };
+      if (!p.pw2) return { ok: false, first: true, msg: '처음 접속이에요. 같은 비밀번호를 한 번 더 입력해 주세요.' };
+      if (p.pw2 !== pw) return { ok: false, first: true, msg: '두 비밀번호가 달라요. 다시 입력해 주세요.' };
+      const salt = Utilities.getUuid();
+      sh.appendRow([id, salt, "'" + hash_(salt, pw), new Date(), new Date()]);
+    } else {
+      const salt = rows[idx][1], saved = rows[idx][2];
+      if (hash_(salt, pw) !== saved) {
+        cache.put(failKey, String(fails + 1), LOCK_SEC);
+        const left = MAX_FAIL - fails - 1;
+        return { ok: false, msg: left &gt; 0 ? `비밀번호가 맞지 않아요. (${left}번 더 틀리면 10분 잠금)` : '여러 번 틀려서 10분 동안 들어갈 수 없어요.' };
+      }
+      sh.getRange(idx + 2, 5).setValue(new Date());
+    }
+  } finally {
+    lock.releaseLock();
+  }
+  cache.remove(failKey);
+  const token = Utilities.getUuid();
+  cache.put('st_' + token, id, SESSION_SEC);
+  return Object.assign({ ok: true, token: token }, profile_(me));
+}
+
+/** 새로고침했을 때 로그인 유지 */
+function stResume(token) {
+  const id = who_('st_', token, true);
+  const me = id &amp;&amp; roster_().find(s =&gt; s.id === id);
+  if (!me) return { ok: false };
+  return Object.assign({ ok: true, token: token }, profile_(me));
+}
+
+function stLogout(token) {
+  if (token) CacheService.getScriptCache().remove('st_' + token);
+  return { ok: true };
+}
+
+/** 제출: 서버에서 다시 확인하고 '기록' 탭에 한 줄 추가 */
+function stSubmit(token, v) {
+  const id = who_('st_', token);
+  const st = settings_();
+  if (!st.open) throw new Error('지금은 기록을 받지 않아요. 선생님께 여쭤 보세요.');
+  const me = roster_().find(s =&gt; s.id === id);
+  if (!me) throw new Error('명단에서 찾을 수 없어요. 선생님께 여쭤 보세요.');
+  const kind = clean_(v.kind), detail = clean_(v.detail);
+  const list = { '교과': st.subjects, '동아리': st.clubs, '행동': st.behs }[kind];
+  if (!list) throw new Error('구분(교과·동아리·행동)을 다시 골라 주세요.');
+  if (list.indexOf(detail) &lt; 0) throw new Error(kind + ' 항목을 다시 골라 주세요.');
+  if (!clean_(v.act)) throw new Error('활동명을 써 주세요.');
+  if (!clean_(v.roles)) throw new Error('내 역할을 하나 이상 골라 주세요.');
+  if (!clean_(v.did) || !clean_(v.hard) || !clean_(v.chg)) throw new Error('서술 세 칸을 모두 써 주세요.');
+  if (!clean_(v.ai)) throw new Error('AI 사용 여부를 골라 주세요.');
+
+  const val = {
+    '제출 시각': new Date(), '학번': "'" + id, '이름': me.name, '구분': kind, '세부': detail,
+    '활동명': clean_(v.act, 100), '내 역할': clean_(v.roles, 200), '내가 한 일': clean_(v.did),
+    '어려웠던 점과 해결 방법': clean_(v.hard), '달라진 점': clean_(v.chg), '더 해 보고 싶은 것': clean_(v.more),
+    '결과물 링크': clean_(v.link, 500), 'AI 사용': clean_(v.ai, 200), '교사 확인': false, '기록 ID': Utilities.getUuid().slice(0, 8)
+  };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const sh = recSheet_();
+    const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getDisplayValues()[0].map(h =&gt; h.trim());
+    sh.appendRow(head.map(h =&gt; (h in val ? safe_(val[h]) : '')));
+  } finally {
+    lock.releaseLock();
+  }
+  return { ok: true };
+}
+
+/** 내 기록 (교사 확인 여부는 보내지 않음) */
+function stMine(token) {
+  const id = who_('st_', token);
+  return records_().filter(r =&gt; r.id === id).map(r =&gt; ({
+    time: r.time, kind: r.kind, detail: r.detail, act: r.act, did: r.did, hard: r.hard, chg: r.chg
+  })).reverse();
+}
+
+/* ================= 교사 ================= */
+
+function tcLogin(pw) {
+  const props = PropertiesService.getScriptProperties();
+  const salt = props.getProperty('TEACHER_SALT'), saved = props.getProperty('TEACHER_HASH');
+  if (!salt || !saved) return { ok: false, msg: "아직 교사 비밀번호가 없어요. 시트 메뉴 '활동 기록 앱 &gt; 2. 교사 비밀번호 정하기'를 먼저 실행하세요." };
+  const cache = CacheService.getScriptCache();
+  const fails = Number(cache.get('tfail') || 0);
+  if (fails &gt;= MAX_FAIL) return { ok: false, msg: '여러 번 틀려서 10분 동안 들어갈 수 없어요.' };
+  if (hash_(salt, String(pw || '')) !== saved) {
+    cache.put('tfail', String(fails + 1), LOCK_SEC);
+    return { ok: false, msg: '비밀번호가 맞지 않아요.' };
+  }
+  cache.remove('tfail');
+  const token = Utilities.getUuid();
+  cache.put('tc_' + token, 'teacher', SESSION_SEC);
+  return { ok: true, token: token };
+}
+
+function tcResume(token) { return { ok: !!who_('tc_', token, true) }; }
+
+function tcLogout(token) {
+  if (token) CacheService.getScriptCache().remove('tc_' + token);
+  return { ok: true };
+}
+
+/** 교사 화면에 필요한 모든 자료 */
+function tcData(token) {
+  who_('tc_', token);
+  const st = settings_();
+  const acc = accSheet_();
+  const hasPw = {};
+  if (acc.getLastRow() &gt; 1) acc.getRange(2, 1, acc.getLastRow() - 1, 1).getDisplayValues().forEach(r =&gt; { hasPw[r[0].trim()] = true; });
+  return {
+    title: st.title, open: st.open, subjects: st.subjects,
+    students: roster_().map(s =&gt; Object.assign({}, s, { hasPw: !!hasPw[s.id] })),
+    records: records_()
+  };
+}
+
+/** 기록 한 건의 '교사 확인' 표시 */
+function tcCheck(token, rid, on) {
+  who_('tc_', token);
+  const sh = recSheet_();
+  const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getDisplayValues()[0].map(h =&gt; h.trim());
+  const cId = head.indexOf('기록 ID'), cOk = head.indexOf('교사 확인');
+  if (cId &lt; 0 || cOk &lt; 0 || sh.getLastRow() &lt; 2) throw new Error('기록 탭의 머리글을 확인해 주세요.');
+  const ids = sh.getRange(2, cId + 1, sh.getLastRow() - 1, 1).getDisplayValues();
+  const i = ids.findIndex(r =&gt; r[0] === rid);
+  if (i &lt; 0) throw new Error('기록을 찾을 수 없어요. 새로고침해 주세요.');
+  sh.getRange(i + 2, cOk + 1).setValue(!!on);
+  return { ok: true };
+}
+
+/** 학생별 교사 관찰 메모 ('명단' 탭 D열) */
+function tcMemo(token, id, text) {
+  who_('tc_', token);
+  const sh = SpreadsheetApp.getActive().getSheetByName(SH.roster);
+  const ids = sh.getRange(2, 1, Math.max(sh.getLastRow() - 1, 1), 1).getDisplayValues();
+  const i = ids.findIndex(r =&gt; r[0].trim() === String(id).trim());
+  if (i &lt; 0) throw new Error('명단에서 찾을 수 없어요.');
+  sh.getRange(i + 2, 4).setValue(safe_(clean_(text, 3000)));
+  return { ok: true };
+}
+
+function tcResetPw(token, id) {
+  who_('tc_', token);
+  return { ok: true, msg: resetStudent_(id) };
+}
+
+/* ================= 내부 함수 ================= */
+
+function settings_() {
+  const sh = SpreadsheetApp.getActive().getSheetByName(SH.set);
+  const map = {};
+  if (sh &amp;&amp; sh.getLastRow() &gt; 1) sh.getRange(2, 1, sh.getLastRow() - 1, 2).getDisplayValues().forEach(r =&gt; { map[r[0].trim()] = r[1]; });
+  const list = k =&gt; String(map[k] || '').split(/[,，\n]/).map(x =&gt; x.trim()).filter(Boolean);
+  return {
+    title: String(map['앱 이름'] || '활동 기록지').trim(),
+    subjects: list('교과'), clubs: list('동아리'), behs: list('행동'),
+    open: String(map['기록 받기'] || '열림').trim() !== '닫힘'
+  };
+}
+
+function roster_() {
+  const sh = SpreadsheetApp.getActive().getSheetByName(SH.roster);
+  if (!sh) throw new Error("'명단' 탭이 없어요. 선생님이 시트 메뉴에서 '처음 준비하기'를 실행해야 해요.");
+  if (sh.getLastRow() &lt; 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, 4).getDisplayValues()
+    .filter(r =&gt; r[0].trim() &amp;&amp; r[1].trim())
+    .map(r =&gt; ({ id: r[0].trim(), name: r[1].trim(), club: r[2].trim(), memo: r[3] }));
+}
+
+function records_() {
+  const sh = SpreadsheetApp.getActive().getSheetByName(SH.rec);
+  if (!sh || sh.getLastRow() &lt; 2) return [];
+  const rng = sh.getRange(1, 1, sh.getLastRow(), sh.getLastColumn());
+  const shown = rng.getDisplayValues(), raw = rng.getValues();
+  const head = shown[0].map(h =&gt; h.trim());
+  const c = n =&gt; head.indexOf(n);
+  const get = (r, n) =&gt; (c(n) &lt; 0 ? '' : r[c(n)]);
+  return shown.slice(1).map((r, i) =&gt; ({
+    rid: get(r, '기록 ID'), time: get(r, '제출 시각'), id: String(get(r, '학번')).replace(/^'/, '').trim(),
+    kind: get(r, '구분'), detail: get(r, '세부'), act: get(r, '활동명'), roles: get(r, '내 역할'),
+    did: get(r, '내가 한 일'), hard: get(r, '어려웠던 점과 해결 방법'), chg: get(r, '달라진 점'),
+    more: get(r, '더 해 보고 싶은 것'), link: get(r, '결과물 링크'), ai: get(r, 'AI 사용'),
+    checked: c('교사 확인') &gt;= 0 &amp;&amp; raw[i + 1][c('교사 확인')] === true
+  })).filter(r =&gt; r.id);
+}
+
+function profile_(me) {
+  const st = settings_();
+  return { id: me.id, name: me.name, club: me.club, title: st.title, open: st.open,
+    subjects: st.subjects, clubs: st.clubs, behs: st.behs };
+}
+
+function resetStudent_(id) {
+  id = String(id || '').trim();
+  const sh = accSheet_();
+  const rows = sh.getLastRow() &lt; 2 ? [] : sh.getRange(2, 1, sh.getLastRow() - 1, 1).getDisplayValues();
+  const i = rows.findIndex(r =&gt; r[0].trim() === id);
+  CacheService.getScriptCache().remove('sfail_' + id);
+  if (i &lt; 0) return id + ' 학생은 아직 비밀번호를 만들지 않았어요.';
+  sh.deleteRow(i + 2);
+  return id + ' 학생의 비밀번호를 지웠어요. 다음 접속 때 새로 만들면 됩니다.';
+}
+
+function who_(prefix, token, quiet) {
+  const cache = CacheService.getScriptCache();
+  const v = token ? cache.get(prefix + token) : null;
+  if (!v) { if (quiet) return null; throw new Error('로그인이 만료됐어요. 다시 들어와 주세요.'); }
+  cache.put(prefix + token, v, SESSION_SEC);   // 쓸 때마다 연장
+  return v;
+}
+
+function recSheet_() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(SH.rec);
+  if (!sh) sh = ss.insertSheet(SH.rec);
+  if (sh.getLastRow() === 0) {
+    sh.getRange(1, 1, 1, REC_HEAD.length).setValues([REC_HEAD]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+    const col = REC_HEAD.indexOf('교사 확인') + 1;
+    sh.getRange(2, col, sh.getMaxRows() - 1, 1)
+      .setDataValidation(SpreadsheetApp.newDataValidation().requireCheckbox().build());
+  }
+  return sh;
+}
+
+function accSheet_() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(SH.acc);
+  if (!sh) {
+    sh = ss.insertSheet(SH.acc);
+    sh.getRange('A:A').setNumberFormat('@');
+    sh.getRange(1, 1, 1, 5).setValues([['학번', '솔트', '비밀번호 해시', '만든 때', '최근 로그인']]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+    sh.hideSheet();
+  }
+  return sh;
+}
+
+function hash_(salt, pw) {
+  const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + '|' + pw, Utilities.Charset.UTF_8);
+  return Utilities.base64Encode(bytes);
+}
+
+function norm_(s) { return String(s || '').replace(/\s+/g, ''); }
+function clean_(s, max) { return String(s == null ? '' : s).trim().slice(0, max || 2000); }
+function safe_(x) { return (typeof x === 'string' &amp;&amp; /^[=+\-@]/.test(x)) ? "'" + x : x; }   // 수식 주입 방지</textarea>
+  </div>
+  <div class="codebox" role="tabpanel" id="box-Student" aria-labelledby="tab-Student" hidden>
+   <div class="codebar"><span><b>Student.html</b> <span class="mute lines"></span></span><button class="copy" data-for="src-Student">Student 복사</button></div>
+   <textarea class="code" id="src-Student" data-src="Student.html" readonly spellcheck="false" aria-label="Student.html 코드">&lt;!DOCTYPE html&gt;
+&lt;html lang="ko"&gt;
+&lt;head&gt;
+&lt;base target="_top"&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+&lt;link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&amp;display=swap" rel="stylesheet"&gt;
+&lt;style&gt;
+:root{--stage:#00703e;--deep:#004e2a;--ink:#263029;--mute:#5e6762;--pale:#f1f6f2;--light:#d7ebdd;--green:#00703e;--yel:#fbae40;--org:#f26b43;--line:#d5ddd7}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--stage);color:var(--ink);font:16px/1.6 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+header{position:relative;overflow:hidden;padding:22px 18px 18px;color:#fff}
+header::after{content:"";position:absolute;width:300px;height:300px;right:-120px;top:-170px;border-radius:50%;border:50px solid rgba(255,255,255,.08);pointer-events:none}
+header .in,main{max-width:640px;margin:0 auto}
+header .in{position:relative;z-index:1}
+.badge{display:inline-block;background:var(--yel);color:var(--ink);font-weight:700;font-size:13px;padding:3px 12px;border-radius:999px}
+h1{font-size:28px;line-height:1.15;margin:10px 0 4px;font-weight:800}
+.who{font-size:14px;opacity:.9;min-height:1.5em}
+.tabs{display:flex;gap:6px;margin-top:14px}
+.tabs button{flex:1;min-height:44px;border:0;border-radius:999px;background:rgba(255,255,255,.15);color:#fff;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--deep)}
+.out{position:absolute;right:0;top:0;min-height:36px;padding:0 14px;border:1.5px solid rgba(255,255,255,.6);background:transparent;color:#fff;border-radius:999px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+main{background:#fff;border-radius:24px 24px 0 0;padding:20px 18px 48px;min-height:75vh}
+.intro{font-size:14px;color:var(--mute);background:var(--pale);border-radius:12px;padding:10px 12px;margin:0}
+label,.lab{display:block;font-weight:700;font-size:15px;margin:18px 0 6px}
+.req{color:var(--org)}
+select,input,textarea{width:100%;font-family:inherit;font-size:16px;line-height:1.5;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+textarea{min-height:96px;resize:vertical}
+textarea:focus,input:focus,select:focus{outline:3px solid #b9dcc6;border-color:var(--green)}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.seg{display:flex;border:1.5px solid var(--green);border-radius:999px;padding:3px}
+.seg button{flex:1;min-height:44px;border:0;border-radius:999px;background:#fff;color:var(--green);font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--green);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;padding:0 14px;border:1.5px solid var(--green);background:#fff;color:var(--green);border-radius:999px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--green);color:#fff}
+.coach{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;align-items:center}
+.coach i{font-style:normal;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.coach i.on{background:var(--green);border-color:var(--green);color:#fff}
+.coach small{flex-basis:100%;font-size:13px;color:var(--mute)}
+.coach small.good{color:var(--green);font-weight:700}
+.submit{width:100%;min-height:54px;margin-top:24px;border:0;border-radius:999px;background:var(--green);color:#fff;font-family:inherit;font-size:17px;font-weight:800;cursor:pointer}
+.submit:disabled{opacity:.55;cursor:wait}
+.msg{margin-top:12px;padding:12px 14px;border-radius:12px;font-weight:700;display:none}
+.msg.ok{display:block;background:var(--light);color:var(--deep)}
+.msg.err{display:block;background:#fde6df;color:#a33a1c}
+.card{background:var(--pale);border-radius:16px;padding:14px 16px;margin-bottom:10px;font-size:14px}
+.card b{display:block;color:var(--green);font-size:13px;margin-bottom:2px}
+.card small{color:var(--mute)}
+.empty{color:var(--mute);text-align:center;padding:48px 8px}
+.login{max-width:420px;margin:8px auto 0}
+.login h2{font-size:22px;margin:0 0 4px;font-weight:800}
+.login p{margin:0 0 6px;color:var(--mute);font-size:14px}
+.closed{background:#fff4e0;color:#7a4a00;border-radius:12px;padding:10px 12px;font-weight:700;margin:0 0 8px}
+.hidden{display:none!important}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header&gt;
+ &lt;div class="in"&gt;
+  &lt;span class="badge"&gt;활동 기록지&lt;/span&gt;
+  &lt;h1 id="title"&gt;오늘 활동 돌아보기&lt;/h1&gt;
+  &lt;button type="button" class="out hidden" id="out"&gt;로그아웃&lt;/button&gt;
+  &lt;div class="who" id="who"&gt;학번, 이름, 비밀번호로 들어와요&lt;/div&gt;
+  &lt;div class="tabs hidden" id="tabs"&gt;&lt;button type="button" id="tWrite" aria-pressed="true"&gt;기록하기&lt;/button&gt;&lt;button type="button" id="tMine" aria-pressed="false"&gt;내 기록&lt;/button&gt;&lt;/div&gt;
+ &lt;/div&gt;
+&lt;/header&gt;
+&lt;main&gt;
+ &lt;form id="login" class="login" autocomplete="off" novalidate&gt;
+  &lt;h2&gt;들어가기&lt;/h2&gt;
+  &lt;p&gt;처음이면 비밀번호를 새로 만들어요. 다음부터 같은 학번·이름·비밀번호로 들어오면 내 기록을 볼 수 있어요.&lt;/p&gt;
+  &lt;label for="lid"&gt;학번 &lt;span class="req"&gt;*&lt;/span&gt;&lt;/label&gt;&lt;input id="lid" type="text" inputmode="numeric" placeholder="예: 10101"&gt;
+  &lt;label for="lname"&gt;이름 &lt;span class="req"&gt;*&lt;/span&gt;&lt;/label&gt;&lt;input id="lname" type="text" placeholder="예: 김하준"&gt;
+  &lt;label for="lpw"&gt;비밀번호 &lt;span class="req"&gt;*&lt;/span&gt;&lt;/label&gt;&lt;input id="lpw" type="password" placeholder="4~20자"&gt;
+  &lt;div id="pw2Box" class="hidden"&gt;&lt;label for="lpw2"&gt;비밀번호 확인 &lt;span class="req"&gt;*&lt;/span&gt;&lt;/label&gt;&lt;input id="lpw2" type="password" placeholder="같은 비밀번호를 한 번 더"&gt;&lt;/div&gt;
+  &lt;button class="submit" type="submit" id="lgo"&gt;들어가기&lt;/button&gt;
+  &lt;div class="msg" id="lmsg" role="status" aria-live="polite"&gt;&lt;/div&gt;
+  &lt;p style="margin-top:14px"&gt;비밀번호를 잊으면 선생님께 초기화를 부탁하세요.&lt;/p&gt;
+ &lt;/form&gt;
+
+ &lt;form id="f" class="hidden" autocomplete="off" novalidate&gt;
+  &lt;p class="closed hidden" id="closed"&gt;지금은 기록을 받지 않아요. 써 둔 내용은 이 기기에 임시로 남아요.&lt;/p&gt;
+  &lt;p class="intro"&gt;느낀 점보다 &lt;b&gt;내가 실제로 한 일&lt;/b&gt;을 써요. 이 기록은 선생님의 관찰과 함께 참고 자료로만 쓰이며, 생활기록부에 그대로 옮겨지지 않아요.&lt;/p&gt;
+  &lt;span class="lab"&gt;무엇에 대한 기록인가요? &lt;span class="req"&gt;*&lt;/span&gt;&lt;/span&gt;
+  &lt;div class="seg" id="kind" role="group" aria-label="구분"&gt;&lt;button type="button" aria-pressed="true"&gt;교과&lt;/button&gt;&lt;button type="button" aria-pressed="false"&gt;동아리&lt;/button&gt;&lt;button type="button" aria-pressed="false"&gt;행동&lt;/button&gt;&lt;/div&gt;
+  &lt;label for="detail" id="detailLab"&gt;교과 &lt;span class="req"&gt;*&lt;/span&gt;&lt;/label&gt;&lt;select id="detail"&gt;&lt;/select&gt;
+  &lt;label for="act"&gt;활동명 &lt;span class="req"&gt;*&lt;/span&gt;&lt;/label&gt;&lt;input id="act" type="text" maxlength="100" placeholder="예: 엔트리 도서 대출 프로그램 만들기"&gt;
+  &lt;span class="lab"&gt;내 역할 &lt;span class="req"&gt;*&lt;/span&gt;&lt;/span&gt;&lt;div class="chips" id="roles"&gt;&lt;/div&gt;
+  &lt;input id="roleEtc" type="text" placeholder="기타 역할이 있으면 적어요 (선택)" style="margin-top:8px"&gt;
+  &lt;label for="did"&gt;내가 한 일 &lt;span class="req"&gt;*&lt;/span&gt;&lt;/label&gt;&lt;textarea id="did" placeholder="나는 ___을(를) 하기 위해 ___ 방법을 사용했다."&gt;&lt;/textarea&gt;&lt;div class="coach" id="c-did"&gt;&lt;/div&gt;
+  &lt;label for="hard"&gt;어려웠던 점과 해결 방법 &lt;span class="req"&gt;*&lt;/span&gt;&lt;/label&gt;&lt;textarea id="hard" placeholder="처음에 ___ 문제가 생겨서 ___(으)로 바꿨다."&gt;&lt;/textarea&gt;&lt;div class="coach" id="c-hard"&gt;&lt;/div&gt;
+  &lt;label for="chg"&gt;달라진 점 &lt;span class="req"&gt;*&lt;/span&gt;&lt;/label&gt;&lt;textarea id="chg" placeholder="전에는 ___라고 생각했는데, 지금은 ___."&gt;&lt;/textarea&gt;&lt;div class="coach" id="c-chg"&gt;&lt;/div&gt;
+  &lt;label for="more"&gt;더 해 보고 싶은 것&lt;/label&gt;&lt;textarea id="more" style="min-height:64px" placeholder="선택"&gt;&lt;/textarea&gt;
+  &lt;label for="link"&gt;결과물 링크&lt;/label&gt;&lt;input id="link" type="url" placeholder="패들렛, 작품 주소 등 (선택)"&gt;
+  &lt;span class="lab"&gt;AI 사용 &lt;span class="req"&gt;*&lt;/span&gt;&lt;/span&gt;&lt;div class="chips" id="ai"&gt;&lt;/div&gt;
+  &lt;div id="aiBox" class="hidden"&gt;&lt;label for="aiDetail"&gt;어떤 AI에 무엇을 물어봤나요?&lt;/label&gt;&lt;textarea id="aiDetail" style="min-height:64px"&gt;&lt;/textarea&gt;&lt;/div&gt;
+  &lt;button class="submit" type="submit" id="go"&gt;제출하기&lt;/button&gt;
+  &lt;div class="msg" id="msg" role="status" aria-live="polite"&gt;&lt;/div&gt;
+ &lt;/form&gt;
+
+ &lt;section id="mine" class="hidden"&gt;&lt;/section&gt;
+&lt;/main&gt;
+
+&lt;script&gt;
+{
+const $ = s =&gt; document.querySelector(s);
+const esc = s =&gt; String(s == null ? '' : s).replace(/[&amp;&lt;&gt;"']/g, c =&gt; ({'&amp;':'&amp;amp;','&lt;':'&amp;lt;','&gt;':'&amp;gt;','"':'&amp;quot;',"'":'&amp;#39;'}[c]));
+const ROLES = ['모둠장','자료 조사','제작·코딩','측정·실험','기록','디자인','발표','테스트·점검'];
+const AIS = ['사용 안 함','아이디어 얻기','자료 검색·정리','문장 다듬기','코드·제작 도움'];
+const ACT_HINT = { '교과': '예: 엔트리 도서 대출 프로그램 만들기', '동아리': '예: 화단 토양 산성도 탐구', '행동': '예: 분리수거 담당표 만들기' };
+const VERB = /만들|바꾸|바꿨|바꾼|측정|정리|찾|고치|고쳤|제안|비교|시험|조사|설계|실행|기록|나누|나눴|옮기|옮겼|분석|수정|발표|채취|점검|적었/;
+const CHG = /전에는|이제|알게|알았|달라|생각했는데|할 수 있|깨달|느꼈/;
+const RULES = {
+  did:  t =&gt; [['구체적 행동', VERB.test(t)], ['방법', /(위해|하려고|으로|로 )/.test(t)], ['충분한 길이', t.trim().length &gt;= 30]],
+  hard: t =&gt; [['어려움', /문제|어려|안 돼|안돼|달라서|부족|복잡|막/.test(t)], ['해결', /해서|바꿨|고쳤|정했|찾아|제안|줄이|맞추/.test(t)], ['충분한 길이', t.trim().length &gt;= 30]],
+  chg:  t =&gt; [['전과 후', /전에는|처음에는|생각했는데|이제|지금은/.test(t)], ['알게 된 것', CHG.test(t)], ['충분한 길이', t.trim().length &gt;= 20]]
+};
+const TIP = { did: '무엇을 하려고, 어떤 방법을 썼는지 써 보세요.', hard: '처음에 어떤 문제가 있었고, 그래서 무엇을 바꿨나요?', chg: '활동 전과 지금, 생각이나 할 수 있는 것이 어떻게 달라졌나요?' };
+const run = () =&gt; google.script.run;
+let cfg = null, token = null, KEY = 'actlog-draft';
+
+/* ---------- 구분 · 세부 ---------- */
+const kind = () =&gt; $('#kind [aria-pressed=true]').textContent;
+const setKind = k =&gt; {
+  $('#kind').querySelectorAll('button').forEach(b =&gt; b.setAttribute('aria-pressed', b.textContent === k));
+  const list = cfg ? { '교과': cfg.subjects, '동아리': cfg.clubs, '행동': cfg.behs }[k] : [];
+  $('#detailLab').innerHTML = { '교과': '교과', '동아리': '동아리', '행동': '영역' }[k] + ' &lt;span class="req"&gt;*&lt;/span&gt;';
+  $('#detail').innerHTML = list.length ? list.map(x =&gt; `&lt;option&gt;${esc(x)}&lt;/option&gt;`).join('') : '&lt;option value=""&gt;(선생님이 아직 정하지 않음)&lt;/option&gt;';
+  if (k === '동아리' &amp;&amp; cfg &amp;&amp; cfg.club &amp;&amp; list.includes(cfg.club)) $('#detail').value = cfg.club;
+  $('#act').placeholder = ACT_HINT[k];
+};
+$('#kind').addEventListener('click', e =&gt; { const b = e.target.closest('button'); if (b) { setKind(b.textContent); save(); } });
+$('#detail').addEventListener('change', save);
+$('#act').addEventListener('input', save);
+
+/* ---------- 칩 ---------- */
+const makeChips = (el, list) =&gt; { el.innerHTML = list.map(x =&gt; `&lt;button type="button" class="chip" aria-pressed="false"&gt;${esc(x)}&lt;/button&gt;`).join(''); };
+const picked = el =&gt; [...el.querySelectorAll('.chip[aria-pressed=true]')].map(b =&gt; b.textContent);
+makeChips($('#roles'), ROLES); makeChips($('#ai'), AIS);
+$('#roles').addEventListener('click', e =&gt; { const b = e.target.closest('.chip'); if (!b) return; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); save(); });
+$('#ai').addEventListener('click', e =&gt; {
+  const b = e.target.closest('.chip'); if (!b) return;
+  const all = [...$('#ai').querySelectorAll('.chip')];
+  if (b.textContent === '사용 안 함') all.forEach(c =&gt; c.setAttribute('aria-pressed', c === b));
+  else { all[0].setAttribute('aria-pressed', 'false'); b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); }
+  aiBox(); save();
+});
+const aiBox = () =&gt; $('#aiBox').classList.toggle('hidden', !picked($('#ai')).some(x =&gt; x !== '사용 안 함'));
+
+/* ---------- 코칭 ---------- */
+const resetGo = () =&gt; { $('#go').disabled = false; $('#go').textContent = '제출하기'; delete $('#go').dataset.confirm; };
+const coach = k =&gt; {
+  const r = RULES[k]($('#' + k).value), all = r.every(x =&gt; x[1]);
+  $('#c-' + k).innerHTML = r.map(([n, ok]) =&gt; `&lt;i class="${ok ? 'on' : ''}"&gt;${n}&lt;/i&gt;`).join('') +
+    (all ? '&lt;small class="good"&gt;좋아요. 선생님이 이 장면을 기록할 수 있어요.&lt;/small&gt;' : `&lt;small&gt;${TIP[k]}&lt;/small&gt;`);
+};
+['did','hard','chg'].forEach(k =&gt; $('#' + k).addEventListener('input', () =&gt; { coach(k); save(); if ($('#go').dataset.confirm) resetGo(); }));
+['more','link','aiDetail','roleEtc'].forEach(id =&gt; $('#' + id).addEventListener('input', save));
+
+/* ---------- 임시 저장 (이 기기에만) ---------- */
+const FIELDS = ['act','did','hard','chg','more','link','aiDetail','roleEtc'];
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({ kind: kind(), detail: $('#detail').value, f: Object.fromEntries(FIELDS.map(id =&gt; [id, $('#' + id).value])), roles: picked($('#roles')), ai: picked($('#ai')) })); } catch (e) {}
+}
+function restore() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!d) return;
+    if (d.kind) setKind(d.kind);
+    if (d.detail &amp;&amp; [...$('#detail').options].some(o =&gt; o.value === d.detail)) $('#detail').value = d.detail;
+    FIELDS.forEach(id =&gt; { if (d.f &amp;&amp; d.f[id]) $('#' + id).value = d.f[id]; });
+    $('#roles').querySelectorAll('.chip').forEach(b =&gt; b.setAttribute('aria-pressed', (d.roles || []).includes(b.textContent)));
+    $('#ai').querySelectorAll('.chip').forEach(b =&gt; b.setAttribute('aria-pressed', (d.ai || []).includes(b.textContent)));
+    aiBox();
+  } catch (e) {}
+}
+const clearDraft = () =&gt; { try { localStorage.removeItem(KEY); } catch (e) {} };
+
+/* ---------- 로그인 ---------- */
+try { token = sessionStorage.getItem('actlog-token'); } catch (e) {}
+const lmsg = (t, ok) =&gt; { const m = $('#lmsg'); m.textContent = t; m.className = 'msg ' + (ok ? 'ok' : 'err'); };
+const enter = c =&gt; {
+  cfg = c; token = c.token; KEY = 'actlog-draft-' + c.id;
+  try { sessionStorage.setItem('actlog-token', token); } catch (e) {}
+  $('#title').textContent = c.title || '오늘 활동 돌아보기';
+  $('#who').textContent = `${c.id} ${c.name} 학생`;
+  $('#closed').classList.toggle('hidden', c.open);
+  $('#login').classList.add('hidden');
+  $('#tabs').classList.remove('hidden'); $('#out').classList.remove('hidden');
+  resetGo(); $('#msg').className = 'msg';
+  setKind('교과'); restore(); ['did','hard','chg'].forEach(coach); tab('write');
+};
+const leave = text =&gt; {
+  cfg = null; token = null;
+  try { sessionStorage.removeItem('actlog-token'); } catch (e) {}
+  $('#f').classList.add('hidden'); $('#mine').classList.add('hidden'); $('#tabs').classList.add('hidden'); $('#out').classList.add('hidden');
+  $('#login').classList.remove('hidden'); $('#who').textContent = '학번, 이름, 비밀번호로 들어와요';
+  $('#lpw').value = ''; $('#lpw2').value = ''; $('#pw2Box').classList.add('hidden'); $('#lgo').textContent = '들어가기';
+  if (text) lmsg(text, true); else $('#lmsg').className = 'msg';
+};
+$('#login').addEventListener('submit', e =&gt; {
+  e.preventDefault();
+  const p = { id: $('#lid').value.trim(), name: $('#lname').value.trim(), pw: $('#lpw').value, pw2: $('#pw2Box').classList.contains('hidden') ? '' : $('#lpw2').value };
+  if (!p.id || !p.name || !p.pw) return lmsg('학번, 이름, 비밀번호를 모두 입력해 주세요.');
+  $('#lgo').disabled = true; $('#lgo').textContent = '확인하는 중…';
+  run().withSuccessHandler(r =&gt; {
+    $('#lgo').disabled = false; $('#lgo').textContent = '들어가기';
+    if (r &amp;&amp; r.ok) { $('#lmsg').className = 'msg'; enter(r); return; }
+    if (r &amp;&amp; r.first) { $('#pw2Box').classList.remove('hidden'); $('#lgo').textContent = '비밀번호 만들고 들어가기'; }
+    lmsg((r &amp;&amp; r.msg) || '들어가지 못했어요.', !!(r &amp;&amp; r.first &amp;&amp; !p.pw2));
+  }).withFailureHandler(err =&gt; { $('#lgo').disabled = false; $('#lgo').textContent = '들어가기'; lmsg((err &amp;&amp; err.message) || '연결에 실패했어요.'); }).stLogin(p);
+});
+$('#out').onclick = () =&gt; { if (token) run().stLogout(token); leave('로그아웃했어요.'); };
+const expired = err =&gt; { const t = (err &amp;&amp; err.message) || ''; if (/만료/.test(t)) { leave(t); return true; } return false; };
+if (token) run().withSuccessHandler(r =&gt; { if (r &amp;&amp; r.ok) enter(r); }).stResume(token);
+
+/* ---------- 제출 ---------- */
+const msg = (t, ok) =&gt; { const m = $('#msg'); m.textContent = t; m.className = 'msg ' + (ok ? 'ok' : 'err'); };
+$('#f').addEventListener('submit', e =&gt; {
+  e.preventDefault();
+  const roles = picked($('#roles')); if ($('#roleEtc').value.trim()) roles.push($('#roleEtc').value.trim());
+  const v = { kind: kind(), detail: $('#detail').value, act: $('#act').value.trim(), roles: roles.join(', '),
+    did: $('#did').value.trim(), hard: $('#hard').value.trim(), chg: $('#chg').value.trim(),
+    more: $('#more').value.trim(), link: $('#link').value.trim(),
+    ai: [picked($('#ai')).join(', '), $('#aiDetail').value.trim()].filter(Boolean).join(' / ') };
+  if (!v.detail) return msg('선생님이 아직 항목을 정하지 않았어요.');
+  if (!v.act) return msg('활동명을 써 주세요.');
+  if (!v.roles) return msg('내 역할을 하나 이상 골라 주세요.');
+  if (!v.did || !v.hard || !v.chg) return msg('서술 세 칸을 모두 써 주세요.');
+  if (!picked($('#ai')).length) return msg('AI 사용 여부를 골라 주세요.');
+  const weak = ['did','hard','chg'].filter(k =&gt; !RULES[k]($('#' + k).value).every(x =&gt; x[1]));
+  if (weak.length &amp;&amp; !$('#go').dataset.confirm) {
+    $('#go').dataset.confirm = '1'; $('#go').textContent = '그래도 제출하기';
+    return msg('초록 표시가 모두 켜지지 않은 칸이 있어요. 조금 더 써 보거나, 이대로 제출하려면 한 번 더 누르세요.');
+  }
+  $('#go').disabled = true; $('#go').textContent = '제출하는 중…';
+  run().withSuccessHandler(() =&gt; {
+    msg('제출했어요. 수고했어요!', true);
+    FIELDS.forEach(id =&gt; $('#' + id).value = '');
+    $('#roles').querySelectorAll('.chip').forEach(b =&gt; b.setAttribute('aria-pressed', 'false'));
+    $('#ai').querySelectorAll('.chip').forEach(b =&gt; b.setAttribute('aria-pressed', 'false'));
+    aiBox(); clearDraft(); ['did','hard','chg'].forEach(coach); resetGo();
+  }).withFailureHandler(err =&gt; {
+    if (expired(err)) return;
+    msg((err &amp;&amp; err.message) || '제출하지 못했어요. 다시 눌러 주세요.'); resetGo();
+  }).stSubmit(token, v);
+});
+
+/* ---------- 탭 ---------- */
+const tab = w =&gt; {
+  $('#tWrite').setAttribute('aria-pressed', w === 'write'); $('#tMine').setAttribute('aria-pressed', w === 'mine');
+  if (!cfg) return;
+  $('#f').classList.toggle('hidden', w !== 'write'); $('#mine').classList.toggle('hidden', w !== 'mine');
+  if (w !== 'mine') return;
+  $('#mine').innerHTML = '&lt;p class="empty"&gt;불러오는 중…&lt;/p&gt;';
+  run().withSuccessHandler(list =&gt; {
+    $('#mine').innerHTML = list &amp;&amp; list.length ? list.map(x =&gt; `&lt;div class="card"&gt;&lt;b&gt;${esc(x.kind)} · ${esc(x.detail)} · ${esc(x.act)}&lt;/b&gt;&lt;small&gt;${esc(x.time)}&lt;/small&gt;&lt;br&gt;한 일: ${esc(x.did)}&lt;br&gt;어려움·해결: ${esc(x.hard)}&lt;br&gt;달라진 점: ${esc(x.chg)}&lt;/div&gt;`).join('') : '&lt;p class="empty"&gt;아직 제출한 기록이 없어요.&lt;/p&gt;';
+  }).withFailureHandler(err =&gt; { if (expired(err)) return; $('#mine').innerHTML = `&lt;p class="empty"&gt;${esc((err &amp;&amp; err.message) || '불러오지 못했어요.')}&lt;/p&gt;`; }).stMine(token);
+};
+$('#tWrite').onclick = () =&gt; tab('write'); $('#tMine').onclick = () =&gt; tab('mine');
+}
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</textarea>
+  </div>
+  <div class="codebox" role="tabpanel" id="box-Teacher" aria-labelledby="tab-Teacher" hidden>
+   <div class="codebar"><span><b>Teacher.html</b> <span class="mute lines"></span></span><button class="copy" data-for="src-Teacher">Teacher 복사</button></div>
+   <textarea class="code" id="src-Teacher" data-src="Teacher.html" readonly spellcheck="false" aria-label="Teacher.html 코드">&lt;!DOCTYPE html&gt;
+&lt;html lang="ko"&gt;
+&lt;head&gt;
+&lt;base target="_top"&gt;
+&lt;meta charset="utf-8"&gt;
+&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+&lt;link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&amp;display=swap" rel="stylesheet"&gt;
+&lt;style&gt;
+:root{--stage:#00703e;--deep:#004e2a;--ink:#263029;--mute:#5e6762;--pale:#f1f6f2;--light:#d7ebdd;--green:#00703e;--yel:#fbae40;--org:#f26b43;--line:#d5ddd7}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--stage);color:var(--ink);font:15px/1.6 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+header{padding:16px max(2vw,16px);color:#fff;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header h1{font-size:22px;margin:0;font-weight:800;flex:1}
+.badge{display:inline-block;background:var(--yel);color:var(--ink);font-weight:700;font-size:13px;padding:3px 12px;border-radius:999px;margin-right:8px;vertical-align:middle}
+.hbtn{min-height:40px;padding:0 16px;border:1.5px solid rgba(255,255,255,.6);background:transparent;color:#fff;border-radius:999px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+main{background:#fff;border-radius:22px 22px 0 0;padding:18px max(2vw,16px) 48px;min-height:85vh}
+h2{font-size:20px;margin:0;font-weight:800}
+h3{font-size:16px;margin:0 0 8px;color:var(--green)}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
+select,input,textarea{width:100%;font-family:inherit;font-size:16px;line-height:1.5;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px}
+textarea{resize:vertical;min-height:80px}
+textarea:focus,input:focus,select:focus{outline:3px solid #b9dcc6;border-color:var(--green)}
+button{min-height:40px;padding:0 16px;border:1.5px solid var(--green);background:#fff;color:var(--green);border-radius:999px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+button.pri{background:var(--green);color:#fff}
+button:hover{background:var(--light)}button.pri:hover{background:var(--deep)}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 0}
+.login{max-width:400px;margin:24px auto}
+.msg{margin-top:10px;padding:10px 12px;border-radius:12px;font-weight:700;display:none}
+.msg.ok{display:block;background:var(--light);color:var(--deep)}
+.msg.err{display:block;background:#fde6df;color:#a33a1c}
+.grid{display:grid;grid-template-columns:260px minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.panel{background:var(--pale);border-radius:18px;padding:16px}
+.list{max-height:72vh;overflow:auto;margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.list button{display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:left;border-radius:12px;border:0;background:#fff;color:var(--ink);padding:8px 12px;min-height:44px;font-weight:500}
+.list button[aria-current=true]{background:var(--green);color:#fff}
+.list small{font-size:12px;white-space:nowrap;opacity:.8}
+.dot{display:inline-block;background:var(--org);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:0 7px;margin-left:4px}
+.stat{font-size:13px;color:var(--mute);margin:8px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{min-height:36px;padding:0 12px;font-size:13px}
+.chip[aria-pressed=true]{background:var(--green);color:#fff}
+.rec{background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:10px;font-size:14px}
+.rec.ok{outline:2px solid var(--light)}
+.rec .meta{font-size:13px;color:var(--green);font-weight:700}
+.rec .meta small{color:var(--mute);font-weight:500}
+.rec dl{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px}
+.rec dt{color:var(--mute);font-size:13px;white-space:nowrap}
+.rec dd{margin:0}
+.rec .chk{display:flex;gap:6px;align-items:center;margin:8px 0 0;font-size:13px;font-weight:700;cursor:pointer}
+.rec .chk input,.pick input{width:20px;height:20px;accent-color:var(--green);flex:none}
+.pick{display:flex;gap:8px;align-items:flex-start;background:#fff;border-radius:10px;padding:8px 10px;margin:0 0 6px;font-weight:500;font-size:13px}
+pre.out{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px;margin:10px 0 0;font:13px/1.7 "Noto Sans KR",sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto}
+.empty{color:var(--mute);text-align:center;padding:40px 8px}
+.hidden{display:none!important}
+@media(max-width:1200px){.grid{grid-template-columns:240px minmax(0,1fr)}.grid&gt;.draft{grid-column:2}}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.grid&gt;.draft{grid-column:auto}.list{max-height:240px}}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header&gt;
+ &lt;h1&gt;&lt;span class="badge"&gt;교사 화면&lt;/span&gt;&lt;span id="title"&gt;활동 기록 모아보기&lt;/span&gt;&lt;/h1&gt;
+ &lt;button class="hbtn hidden" id="reload"&gt;새로고침&lt;/button&gt;
+ &lt;button class="hbtn hidden" id="out"&gt;로그아웃&lt;/button&gt;
+&lt;/header&gt;
+&lt;main&gt;
+ &lt;form class="login" id="login" autocomplete="off"&gt;
+  &lt;h2&gt;교사 로그인&lt;/h2&gt;
+  &lt;p class="hint"&gt;시트 메뉴 '활동 기록 앱 &gt; 2. 교사 비밀번호 정하기'에서 정한 비밀번호를 입력하세요.&lt;/p&gt;
+  &lt;label for="tpw"&gt;교사 비밀번호&lt;/label&gt;&lt;input id="tpw" type="password"&gt;
+  &lt;div class="row"&gt;&lt;button class="pri" type="submit" id="tgo" style="flex:1;min-height:48px"&gt;들어가기&lt;/button&gt;&lt;/div&gt;
+  &lt;div class="msg" id="lmsg" role="status" aria-live="polite"&gt;&lt;/div&gt;
+ &lt;/form&gt;
+
+ &lt;div class="grid hidden" id="app"&gt;
+  &lt;section class="panel"&gt;
+   &lt;label for="q" style="margin-top:0"&gt;학생 찾기&lt;/label&gt;&lt;input id="q" type="text" placeholder="학번이나 이름"&gt;
+   &lt;p class="stat" id="stat"&gt;&lt;/p&gt;
+   &lt;div class="list" id="list" role="list"&gt;&lt;/div&gt;
+  &lt;/section&gt;
+
+  &lt;section class="panel" id="detail"&gt;
+   &lt;p class="empty"&gt;왼쪽에서 학생을 고르세요.&lt;/p&gt;
+  &lt;/section&gt;
+
+  &lt;section class="panel draft hidden" id="draft"&gt;
+   &lt;h3&gt;AI 초안 프롬프트&lt;/h3&gt;
+   &lt;label for="dArea" style="margin-top:0"&gt;기록 영역&lt;/label&gt;
+   &lt;select id="dArea"&gt;&lt;option value="subject"&gt;교과 세부능력 및 특기사항 (500자)&lt;/option&gt;&lt;option value="club"&gt;창체 동아리활동 특기사항 (500자)&lt;/option&gt;&lt;option value="beh"&gt;행동특성 및 종합의견 (300자)&lt;/option&gt;&lt;/select&gt;
+   &lt;div id="dSubjBox"&gt;&lt;label for="dSubj"&gt;교과&lt;/label&gt;&lt;select id="dSubj"&gt;&lt;/select&gt;
+   &lt;label for="dStd"&gt;관련 성취기준 (선택, 한 줄에 하나)&lt;/label&gt;&lt;textarea id="dStd" rows="2" style="min-height:60px" placeholder="실습실 4단계에서 고른 성취기준을 붙여 넣어도 됨"&gt;&lt;/textarea&gt;&lt;/div&gt;
+   &lt;label&gt;쓸 기록&lt;/label&gt;&lt;div id="dPick"&gt;&lt;/div&gt;
+   &lt;p class="hint"&gt;교사 관찰은 가운데 '교사 관찰 메모'가 들어감. 이름과 학번은 프롬프트에 넣지 않음.&lt;/p&gt;
+   &lt;pre class="out" id="pOut"&gt;&lt;/pre&gt;
+   &lt;div class="row"&gt;&lt;button class="pri" id="pCopy"&gt;프롬프트 복사&lt;/button&gt;&lt;span class="hint" style="margin:0"&gt;학교에서 허용한 AI에 붙여 넣으세요&lt;/span&gt;&lt;/div&gt;
+  &lt;/section&gt;
+ &lt;/div&gt;
+&lt;/main&gt;
+
+&lt;script&gt;
+{
+const $ = s =&gt; document.querySelector(s);
+const esc = s =&gt; String(s == null ? '' : s).replace(/[&amp;&lt;&gt;"']/g, c =&gt; ({'&amp;':'&amp;amp;','&lt;':'&amp;lt;','&gt;':'&amp;gt;','"':'&amp;quot;',"'":'&amp;#39;'}[c]));
+const run = () =&gt; google.script.run;
+let token = null, data = null, cur = null, filt = '전체';
+try { token = sessionStorage.getItem('actlog-teacher'); } catch (e) {}
+
+/* ---------- 로그인 ---------- */
+const lmsg = t =&gt; { $('#lmsg').textContent = t; $('#lmsg').className = 'msg err'; };
+const fail = err =&gt; { const t = (err &amp;&amp; err.message) || '연결에 실패했어요.'; if (/만료/.test(t)) { leave(); lmsg(t); } else alertBox(t); };
+const alertBox = t =&gt; { const m = $('#saveMsg'); if (m) { m.textContent = t; m.className = 'msg err'; } else lmsg(t); };
+$('#login').addEventListener('submit', e =&gt; {
+  e.preventDefault();
+  $('#tgo').disabled = true; $('#tgo').textContent = '확인하는 중…';
+  run().withSuccessHandler(r =&gt; {
+    $('#tgo').disabled = false; $('#tgo').textContent = '들어가기';
+    if (!r || !r.ok) return lmsg((r &amp;&amp; r.msg) || '들어가지 못했어요.');
+    token = r.token; try { sessionStorage.setItem('actlog-teacher', token); } catch (e) {}
+    $('#tpw').value = ''; load();
+  }).withFailureHandler(err =&gt; { $('#tgo').disabled = false; $('#tgo').textContent = '들어가기'; lmsg((err &amp;&amp; err.message) || '연결에 실패했어요.'); }).tcLogin($('#tpw').value);
+});
+const leave = () =&gt; {
+  token = null; data = null; cur = null;
+  try { sessionStorage.removeItem('actlog-teacher'); } catch (e) {}
+  $('#app').classList.add('hidden'); $('#login').classList.remove('hidden');
+  $('#reload').classList.add('hidden'); $('#out').classList.add('hidden');
+};
+$('#out').onclick = () =&gt; { if (token) run().tcLogout(token); leave(); };
+$('#reload').onclick = () =&gt; load();
+
+const load = () =&gt; {
+  $('#stat').textContent = '불러오는 중…';
+  run().withSuccessHandler(d =&gt; {
+    data = d;
+    $('#title').textContent = (d.title || '활동 기록') + ' 모아보기';
+    $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
+    $('#reload').classList.remove('hidden'); $('#out').classList.remove('hidden');
+    $('#dSubj').innerHTML = d.subjects.map(s =&gt; `&lt;option&gt;${esc(s)}&lt;/option&gt;`).join('');
+    renderList();
+    if (cur &amp;&amp; d.students.some(s =&gt; s.id === cur)) pick(cur);
+  }).withFailureHandler(fail).tcData(token);
+};
+if (token) run().withSuccessHandler(r =&gt; { if (r &amp;&amp; r.ok) load(); }).tcResume(token);
+
+/* ---------- 학생 목록 ---------- */
+const recsOf = id =&gt; data.records.filter(r =&gt; r.id === id);
+const renderList = () =&gt; {
+  const q = $('#q').value.trim();
+  const list = data.students.filter(s =&gt; !q || (s.id + s.name).includes(q));
+  const todo = data.records.filter(r =&gt; !r.checked).length;
+  $('#stat').textContent = `학생 ${data.students.length}명 · 기록 ${data.records.length}건 · 미확인 ${todo}건` + (data.open ? '' : ' · 기록 받기 닫힘');
+  $('#list').innerHTML = list.map(s =&gt; {
+    const rs = recsOf(s.id), un = rs.filter(r =&gt; !r.checked).length;
+    return `&lt;button role="listitem" data-id="${esc(s.id)}" aria-current="${s.id === cur}"&gt;&lt;span&gt;${esc(s.id)} ${esc(s.name)}&lt;/span&gt;&lt;small&gt;기록 ${rs.length}${un ? `&lt;span class="dot"&gt;${un}&lt;/span&gt;` : ''}&lt;/small&gt;&lt;/button&gt;`;
+  }).join('') || '&lt;p class="hint"&gt;찾는 학생이 없음&lt;/p&gt;';
+};
+$('#q').addEventListener('input', renderList);
+$('#list').addEventListener('click', e =&gt; { const b = e.target.closest('[data-id]'); if (b) pick(b.dataset.id); });
+
+/* ---------- 학생 자세히 ---------- */
+const pick = id =&gt; {
+  cur = id; renderList();
+  const s = data.students.find(x =&gt; x.id === id);
+  const rs = recsOf(id).slice().reverse();
+  const shown = filt === '전체' ? rs : rs.filter(r =&gt; r.kind === filt);
+  $('#detail').innerHTML = `
+   &lt;h2&gt;${esc(s.id)} ${esc(s.name)}&lt;/h2&gt;
+   &lt;p class="hint"&gt;${s.club ? '동아리: ' + esc(s.club) + ' · ' : ''}${s.hasPw ? '비밀번호 만듦' : '아직 접속 안 함'}&lt;/p&gt;
+   &lt;label for="memo"&gt;교사 관찰 메모 (한 줄에 하나, 날짜와 장면이면 가장 좋음)&lt;/label&gt;
+   &lt;textarea id="memo" rows="4"&gt;${esc(s.draft != null ? s.draft : s.memo)}&lt;/textarea&gt;
+   &lt;div class="row"&gt;&lt;button class="pri" id="memoSave"&gt;메모 저장&lt;/button&gt;${s.hasPw ? '&lt;button id="pwReset"&gt;비밀번호 초기화&lt;/button&gt;' : ''}&lt;/div&gt;
+   &lt;div class="msg" id="saveMsg" role="status" aria-live="polite"&gt;&lt;/div&gt;
+   &lt;div class="chips" id="filt"&gt;${['전체','교과','동아리','행동'].map(k =&gt; `&lt;button class="chip" aria-pressed="${k === filt}"&gt;${k}&lt;/button&gt;`).join('')}&lt;/div&gt;
+   ${shown.map(r =&gt; `&lt;div class="rec${r.checked ? ' ok' : ''}"&gt;
+     &lt;div class="meta"&gt;${esc(r.kind)} · ${esc(r.detail)} · ${esc(r.act)} &lt;small&gt;${esc(r.time)}&lt;/small&gt;&lt;/div&gt;
+     &lt;dl&gt;&lt;dt&gt;역할&lt;/dt&gt;&lt;dd&gt;${esc(r.roles)}&lt;/dd&gt;&lt;dt&gt;한 일&lt;/dt&gt;&lt;dd&gt;${esc(r.did)}&lt;/dd&gt;&lt;dt&gt;어려움·해결&lt;/dt&gt;&lt;dd&gt;${esc(r.hard)}&lt;/dd&gt;&lt;dt&gt;달라진 점&lt;/dt&gt;&lt;dd&gt;${esc(r.chg)}&lt;/dd&gt;
+     ${r.more ? `&lt;dt&gt;더 해 볼 것&lt;/dt&gt;&lt;dd&gt;${esc(r.more)}&lt;/dd&gt;` : ''}${r.link ? `&lt;dt&gt;결과물&lt;/dt&gt;&lt;dd&gt;${/^https?:\/\//.test(r.link) ? `&lt;a href="${esc(r.link)}" target="_blank" rel="noopener"&gt;${esc(r.link)}&lt;/a&gt;` : esc(r.link)}&lt;/dd&gt;` : ''}&lt;dt&gt;AI 사용&lt;/dt&gt;&lt;dd&gt;${esc(r.ai)}&lt;/dd&gt;&lt;/dl&gt;
+     &lt;label class="chk"&gt;&lt;input type="checkbox" data-rid="${esc(r.rid)}"${r.checked ? ' checked' : ''}&gt; 교사 확인함 (관찰과 맞음)&lt;/label&gt;&lt;/div&gt;`).join('') || '&lt;p class="empty"&gt;기록이 없음&lt;/p&gt;'}`;
+  $('#memo').addEventListener('input', () =&gt; { s.draft = $('#memo').value; renderDraft(); });
+  $('#memoSave').onclick = () =&gt; {
+    const text = $('#memo').value;
+    run().withSuccessHandler(() =&gt; { s.memo = text; delete s.draft; note('메모를 저장했어요.'); }).withFailureHandler(fail).tcMemo(token, id, text);
+  };
+  if ($('#pwReset')) $('#pwReset').onclick = () =&gt; {
+    if (!confirmTwice($('#pwReset'))) return;
+    run().withSuccessHandler(r =&gt; { s.hasPw = false; note(r.msg); }).withFailureHandler(fail).tcResetPw(token, id);
+  };
+  $('#filt').onclick = e =&gt; { const b = e.target.closest('.chip'); if (b) { filt = b.textContent; pick(id); } };
+  $('#detail').querySelectorAll('[data-rid]').forEach(c =&gt; c.onchange = () =&gt; {
+    const r = data.records.find(x =&gt; x.rid === c.dataset.rid);
+    run().withSuccessHandler(() =&gt; { r.checked = c.checked; c.closest('.rec').classList.toggle('ok', c.checked); renderList(); })
+      .withFailureHandler(err =&gt; { c.checked = !c.checked; fail(err); }).tcCheck(token, r.rid, c.checked);
+  });
+  $('#draft').classList.remove('hidden');
+  const first = recsOf(id).find(r =&gt; r.kind === '교과' &amp;&amp; data.subjects.includes(r.detail));
+  if (first &amp;&amp; $('#dArea').value === 'subject') $('#dSubj').value = first.detail;
+  drawPicks(); autoPick(); renderDraft();
+};
+const note = t =&gt; { const m = $('#saveMsg'); m.textContent = t; m.className = 'msg ok'; setTimeout(() =&gt; { if (m.textContent === t) m.className = 'msg'; }, 2500); };
+const confirmTwice = b =&gt; { if (b.dataset.sure) return true; b.dataset.sure = '1'; b.textContent = '한 번 더 누르면 초기화'; setTimeout(() =&gt; { delete b.dataset.sure; b.textContent = '비밀번호 초기화'; }, 4000); return false; };
+
+/* ---------- 초안 프롬프트 ---------- */
+const AREAS = {
+  subject: { full: '교과 세부능력 및 특기사항', len: '500자 이내 (목표 420~480자)', plain: '[활동 맥락]에서 [구체적 행동]함. [어려움]이 생기자 [해결 방법]으로 [결과]함. [이 학생만의 선택·역할]. 이 과정에서 [교과 개념에 대한 이해·변화]를 보임.' },
+  club: { full: '창의적 체험활동 동아리활동 특기사항', len: '500자 이내', plain: '([동아리명]) [대표 활동 1문장]에서 [맡은 역할]을 맡아 [판단·행동]함. [문제 발견과 개선]. [동아리에 준 영향]. [관심의 확장].' },
+  beh: { full: '행동특성 및 종합의견', len: '300자 이내 (목표 260~290자)', plain: '[핵심 특성 1]: [장면 한 문장]. [핵심 특성 2]: [다른 영역의 장면 한 문장]. [1년 사이의 변화].' }
+};
+const LENS = { '국어': '텍스트 해석의 근거, 표현 전략의 선택, 독자를 고려한 수정 과정', '수학': '풀이 전략의 선택과 전환, 오류 분석, 수학적 표현과 설명', '사회': '자료의 출처·관점 비교, 근거 기반 주장, 쟁점에 대한 판단 과정', '역사': '사료의 비교와 해석, 시대적 맥락 이해, 근거를 갖춘 역사적 판단', '도덕': '도덕적 문제 상황의 판단 근거, 다양한 관점의 비교와 성찰, 실천 계획과 실행', '과학': '가설·변인 설정, 측정·자료 해석, 결과의 한계 인식', '기술·가정': '문제 상황 분석, 설계·제작의 개선 반복, 생활 적용', '정보': '문제 분해·추상화, 알고리즘 설계, 디버깅 과정, 구조 개선', '영어': '의사소통 상황에 맞춘 표현 선택, 오류 수정 과정, 협력적 상호작용', '체육': '기능 향상 과정(전후 비교), 전략 이해, 협력·규칙 준수 장면', '음악': '표현 의도와 선택, 탐색·수정 과정, 감상의 근거', '미술': '표현 의도와 선택, 탐색·수정 과정, 감상의 근거' };
+const RULESTXT = `[작성 규칙]
+- 관찰자 시점, 명사형 종결(~함, ~임, ~보임). 같은 종결어 3번 연속 금지, 문장 길이에 변화
+- 활동을 나열하지 말고 가장 두드러진 장면 1~2개를 깊게
+- 학생 자기평가 문장을 그대로 옮기지 말고 교사의 관찰 문장으로 바꿀 것
+- 자료에 없는 사실은 만들지 말 것. 더 좋은 문장에 정보가 필요하면 그 자리에 [보강: 확인할 내용]을 남길 것
+- 교외 수상·자격·사교육·특정 대학명은 쓰지 않음`;
+const drawPicks = () =&gt; {
+  const rs = recsOf(cur);
+  $('#dPick').innerHTML = rs.length ? rs.map((r, i) =&gt; `&lt;label class="pick"&gt;&lt;input type="checkbox" data-i="${i}"&gt;&lt;span&gt;&lt;b&gt;${esc(r.kind)} · ${esc(r.detail)} · ${esc(r.act)}&lt;/b&gt;${r.checked ? ' ✓' : ''}&lt;br&gt;${esc(r.did)}&lt;/span&gt;&lt;/label&gt;`).join('') : '&lt;p class="hint"&gt;이 학생의 기록이 없음&lt;/p&gt;';
+};
+const autoPick = () =&gt; {
+  const a = $('#dArea').value, s = $('#dSubj').value, rs = recsOf(cur);
+  $('#dPick').querySelectorAll('input').forEach(c =&gt; { const r = rs[+c.dataset.i];
+    c.checked = a === 'beh' ? true : a === 'club' ? r.kind === '동아리' : (r.kind === '교과' &amp;&amp; r.detail === s); });
+};
+const renderDraft = () =&gt; {
+  if (!cur) return;
+  const a = $('#dArea').value, A = AREAS[a], s = $('#dSubj').value, rs = recsOf(cur);
+  $('#dSubjBox').classList.toggle('hidden', a !== 'subject');
+  const picked = [...$('#dPick').querySelectorAll('input:checked')].map(c =&gt; rs[+c.dataset.i]);
+  const memo = $('#memo') ? $('#memo').value : '';
+  const obs = memo.split('\n').map(x =&gt; x.trim()).filter(Boolean);
+  const std = $('#dStd').value.split('\n').map(x =&gt; x.trim()).filter(Boolean);
+  const lens = a === 'subject' ? (LENS[s] || '그 교과가 길러 주는 사고와 탐구 과정') : a === 'club' ? '동아리의 성격에 맞는 탐구·제작·운영의 언어' : '학습, 관계, 공동체(배려·나눔·협력·규칙 준수) 중 2영역 이상';
+  const head = a === 'subject' ? `[기록 영역] ${A.full} / 중학교 ${s} / ${A.len}${std.length ? '\n[관련 성취기준]\n' + std.map(x =&gt; '- ' + x).join('\n') : ''}` : `[기록 영역] ${A.full} / ${A.len}`;
+  const mat = `[교사 관찰]\n${obs.length ? obs.map(o =&gt; '- ' + o).join('\n') : '- (교사 관찰을 1줄 이상 넣으면 초안의 질이 크게 올라감)'}\n\n[학생 자기평가]\n${picked.length ? picked.map(x =&gt; `- (${x.kind} ${x.detail} | ${x.act}${x.roles ? ' | 역할: ' + x.roles : ''})\n  한 일: ${x.did}\n  어려움과 해결: ${x.hard}\n  달라진 점: ${x.chg}`).join('\n') : '- (선택한 기록 없음)'}`;
+  $('#pOut').textContent = `너는 중학교 학교생활기록부를 25년간 써 온 교사다. 아래 자료로 '${A.full}' 초안을 작성하라. 교사가 이 초안을 고쳐서 최종본을 완성한다.
+
+${head}
+
+${mat}
+
+[잘 쓴 기록의 조건]
+1. 장면으로: "적극적, 성실함, 뛰어남" 같은 평가어 대신 관찰한 행동을 쓸 것
+2. 과정으로: 시도 → 어려움 → 해결의 흐름이 보이게
+3. 변화로: 활동 전후로 달라진 생각이나 할 수 있게 된 것을 담을 것 (없으면 억지로 만들지 말 것)
+4. 교과의 말로: ${lens}
+5. 이 학생만의 것으로: 다른 학생에게 붙일 수 없는 선택·방법·관점을 1개 이상
+
+[문단 구조 참고]
+${A.plain}
+
+${RULESTXT}
+
+[출력]
+A안: 과정 중심
+B안: 성장·변화 중심 (A안과 문장 구성을 다르게)
+문장별 근거: 각 문장이 교사 관찰과 자기평가 중 무엇에서 왔는지
+보강 질문 3개: 교사가 답하면 기록이 가장 좋아지는 질문
+각 안의 글자 수`;
+};
+$('#dArea').onchange = () =&gt; { autoPick(); renderDraft(); };
+$('#dSubj').onchange = () =&gt; { autoPick(); renderDraft(); };
+$('#dStd').addEventListener('input', renderDraft);
+$('#dPick').addEventListener('change', renderDraft);
+$('#pCopy').onclick = () =&gt; {
+  const text = $('#pOut').textContent, b = $('#pCopy'), done = m =&gt; { b.textContent = m; setTimeout(() =&gt; b.textContent = '프롬프트 복사', 1600); };
+  const legacy = () =&gt; { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} t.remove(); done(ok ? '복사됨' : '직접 선택해 복사하세요'); };
+  try { navigator.clipboard.writeText(text).then(() =&gt; done('복사됨'), legacy); } catch (e) { legacy(); }
+};
+}
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</textarea>
+  </div>
+ </div></li>
+ <li><div>
+  <h3>시트 준비하기와 권한 승인</h3>
+  <p>시트 탭으로 돌아가 <b>새로고침</b>하면 메뉴에 <span class="path">활동 기록 앱</span>이 생깁니다. <span class="path">활동 기록 앱 › 1. 처음 준비하기</span>를 누르세요.</p>
+  <ul>
+   <li>처음 한 번 '승인 필요' 창이 뜹니다. 계속 → 내 계정 선택 → <b>고급 › (프로젝트 이름)(으)로 이동</b> → 허용.</li>
+   <li>'확인되지 않은 앱' 경고는 선생님이 직접 만든 스크립트라서 뜨는 것입니다. 이 스크립트는 이 시트만 읽고 씁니다.</li>
+   <li>승인 후 다시 <span class="path">1. 처음 준비하기</span>를 누르면 <b>설정, 명단, 기록</b> 탭이 생깁니다. (비밀번호용 <b>계정</b> 탭은 숨겨져 있음)</li>
+  </ul>
+  <p class="tip">메뉴가 안 보이면 편집기에서 위쪽 함수 목록을 <code>setup</code>으로 고르고 ▶ 실행을 눌러도 됩니다.</p>
+ </div></li>
+ <li><div>
+  <h3>설정과 명단 채우기</h3>
+  <ul>
+   <li><b>설정</b> 탭: 앱 이름, 학생이 고를 <b>교과·동아리·행동 영역</b>을 쉼표로 적습니다. 우리 반 상황에 맞게 고치세요.</li>
+   <li><b>명단</b> 탭: 예시 두 줄을 지우고 <b>학번, 이름, 동아리</b>를 붙여 넣습니다. 학생은 이 학번과 이름이 맞아야 들어올 수 있습니다. 동아리를 적어 두면 학생 화면에서 자기 동아리가 미리 골라져 있습니다.</li>
+   <li>D열 '교사 관찰 메모'는 교사 화면에서 쓰면 자동으로 채워집니다.</li>
+  </ul>
+ </div></li>
+ <li><div>
+  <h3>교사 비밀번호 정하기</h3>
+  <p><span class="path">활동 기록 앱 › 2. 교사 비밀번호 정하기</span>에서 6자 이상의 비밀번호를 정합니다. 교사 화면에 들어갈 때 씁니다. 시트에는 남지 않고 스크립트 속성에 암호화(해시)되어 저장됩니다.</p>
+ </div></li>
+ <li><div>
+  <h3>웹 앱으로 배포하기</h3>
+  <p>편집기 오른쪽 위 <span class="path">배포 › 새 배포</span>를 누르고, 유형 선택(⚙)에서 <b>웹 앱</b>을 고릅니다.</p>
+  <div class="scroll"><table>
+   <thead><tr><th>항목</th><th>고를 것</th><th>이유</th></tr></thead>
+   <tbody>
+    <tr><td>설명</td><td>예: 1학기 시작</td><td>나중에 버전을 구분하기 쉬움</td></tr>
+    <tr><td>다음 사용자 인증 정보로 실행</td><td><b>나</b></td><td>학생이 선생님 시트에 기록할 수 있게 함 (학생에게 시트 권한을 주지 않음)</td></tr>
+    <tr><td>액세스 권한이 있는 사용자</td><td><b>모든 사용자</b></td><td>학생에게 구글 계정이 없어도 접속 가능. 학교 계정이 있다면 '(학교 도메인) 내 모든 사용자'도 가능</td></tr>
+   </tbody>
+  </table></div>
+  <p style="margin-top:10px"><b>배포</b>를 누르면 <b>웹 앱 URL</b>(…/exec로 끝남)이 나옵니다. 복사해 두세요.</p>
+ </div></li>
+ <li><div>
+  <h3>주소 나누기</h3>
+  <ul>
+   <li><b>학생용</b>: 웹 앱 URL 그대로. 클래스룸이나 QR 코드로 나눕니다. (크롬 주소창의 공유 › QR 코드 만들기)</li>
+   <li><b>교사용</b>: 웹 앱 URL 끝에 <code>?page=teacher</code>를 붙인 주소. 즐겨찾기해 두고 학생에게는 알리지 않습니다.</li>
+  </ul>
+  <p class="tip">예: <code>https://script.google.com/macros/s/AKfy…/exec</code> → 교사용 <code>https://script.google.com/macros/s/AKfy…/exec?page=teacher</code></p>
+ </div></li>
+</ol>
+
+<h2>운영하기</h2>
+<div class="scroll"><table>
+ <thead><tr><th>상황</th><th>하는 법</th></tr></thead>
+ <tbody>
+  <tr><td>학생이 처음 들어올 때</td><td>학번·이름·비밀번호를 넣으면 '한 번 더 입력' 칸이 나오고, 같은 비밀번호를 넣으면 계정이 만들어짐 (4~20자)</td></tr>
+  <tr><td>비밀번호를 잊음</td><td>교사 화면에서 그 학생을 고르고 <b>비밀번호 초기화</b>를 두 번 누름 (또는 시트 메뉴 › 학생 비밀번호 초기화). 학생은 다음 접속 때 새로 만듦</td></tr>
+  <tr><td>5번 틀림</td><td>그 학번은 10분 동안 잠김. 초기화하면 바로 풀림</td></tr>
+  <tr><td>기록 마감</td><td>설정 탭 '기록 받기'를 <b>닫힘</b>으로. 학생은 내 기록은 볼 수 있지만 제출은 막힘</td></tr>
+  <tr><td>기록 확인</td><td>교사 화면에서 기록마다 <b>교사 확인함</b>을 체크. 시트 '기록' 탭의 체크박스와 같음</td></tr>
+  <tr><td>초안 만들기</td><td>학생 고르기 → 관찰 메모 저장 → 오른쪽에서 기록 영역·교과 고르기 → <b>프롬프트 복사</b> → 학교에서 허용한 AI에 붙여 넣기. 성취기준은 <a href="index.html#draft">실습실 4단계</a> 목록에서 골라 붙여 넣으면 편함</td></tr>
+  <tr><td>코드를 고친 뒤</td><td><span class="path">배포 › 배포 관리</span> › ✏️ › 버전 <b>새 버전</b> › 배포. 이렇게 해야 주소가 그대로 유지되면서 고친 내용이 반영됨 ('새 배포'를 누르면 주소가 바뀜)</td></tr>
+ </tbody>
+</table></div>
+
+<h2>시트 구조</h2>
+<div class="scroll"><table>
+ <thead><tr><th>탭</th><th>내용</th><th>누가 씀</th></tr></thead>
+ <tbody>
+  <tr><td>설정</td><td>앱 이름, 교과·동아리·행동 목록, 기록 받기(열림/닫힘)</td><td>선생님</td></tr>
+  <tr><td>명단</td><td>학번, 이름, 동아리, 교사 관찰 메모</td><td>선생님 (메모는 교사 화면에서)</td></tr>
+  <tr><td>기록</td><td>제출 시각, 학번, 이름, 구분(교과/동아리/행동), 세부, 활동명, 역할, 세 칸, 더 해 보고 싶은 것, 결과물 링크, AI 사용, 교사 확인, 기록 ID</td><td>학생 앱이 한 줄씩 추가</td></tr>
+  <tr><td>계정 (숨김)</td><td>학번, 솔트, 비밀번호 해시, 만든 때, 최근 로그인</td><td>앱이 자동 관리. 직접 고치지 않음</td></tr>
+ </tbody>
+</table></div>
+<p class="mute" style="margin-top:8px">기록 탭의 열 순서는 바꿔도 되지만 <b>머리글 이름</b>은 바꾸지 마세요. 앱이 머리글 이름으로 칸을 찾습니다. 열을 새로 추가하는 것은 괜찮습니다.</p>
+
+<h2>개인정보와 보안 점검</h2>
+<ul class="checks">
+ <li>시트는 <b>선생님만</b> 볼 수 있게 둡니다. 학생이나 다른 사람에게 공유하지 않습니다. 학생은 웹 앱으로만 자기 기록을 봅니다.</li>
+ <li>학생 비밀번호는 시트에 그대로 저장되지 않고 솔트를 더한 해시로만 남습니다. 그래도 학생에게 다른 곳에서 쓰는 비밀번호를 쓰지 말라고 안내합니다.</li>
+ <li>교사용 주소는 비밀번호로 보호되지만, 학생에게 알리지 않습니다.</li>
+ <li>AI에 붙여 넣는 프롬프트에는 이름과 학번이 들어가지 않습니다. 기록 내용에 다른 학생 이름이 있으면 지우고 붙여 넣습니다.</li>
+ <li>학생 기록은 참고 자료입니다. 생활기록부에 그대로 옮기지 않고, 교사의 관찰과 대조해 교사의 문장으로 씁니다.</li>
+ <li>학년이 끝나면 학교 지침에 따라 시트를 보관하거나 삭제합니다.</li>
+</ul>
+
+<h2>자주 묻는 문제</h2>
+<details><summary>학생이 "학번과 이름이 명단과 맞지 않아요"라고 해요</summary><div>명단 탭의 학번과 이름을 확인하세요. 이름 사이 띄어쓰기는 무시하지만, 학번은 글자가 정확히 같아야 합니다. 명단 탭 A열은 '일반 텍스트' 서식이라 0으로 시작하는 학번도 그대로 남습니다. 다른 파일에서 붙여 넣을 때는 <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>(값만 붙여넣기)를 쓰면 서식이 바뀌지 않습니다.</div></details>
+<details><summary>코드를 고쳤는데 학생 화면이 그대로예요</summary><div>'배포 관리'에서 <b>새 버전</b>으로 다시 배포해야 반영됩니다. 저장만 해서는 바뀌지 않습니다.</div></details>
+<details><summary>교사 화면에서 "아직 교사 비밀번호가 없어요"가 나와요</summary><div>시트 메뉴 <span class="path">활동 기록 앱 › 2. 교사 비밀번호 정하기</span>를 실행하세요. 메뉴가 없으면 시트를 새로고침합니다.</div></details>
+<details><summary>"로그인이 만료됐어요"가 떠요</summary><div>로그인은 마지막 사용 후 6시간 동안 유지됩니다. 다시 들어오면 되고, 쓰던 내용은 그 기기에 임시로 남아 있어 다시 채워집니다.</div></details>
+<details><summary>한 반 30명이 동시에 제출해도 되나요?</summary><div>됩니다. 제출은 잠금(LockService)으로 한 줄씩 순서대로 저장됩니다. 몰리면 몇 초 늦어질 수 있습니다.</div></details>
+<details><summary>교과나 동아리를 학기 중에 바꾸고 싶어요</summary><div>설정 탭의 목록만 고치면 다음 접속부터 바로 반영됩니다. 다시 배포할 필요가 없습니다. 이미 제출된 기록은 그대로 남습니다.</div></details>
+<details><summary>여러 반이 함께 쓰려면요?</summary><div>명단에 여러 반 학생을 모두 넣으면 한 시트로 운영할 수 있습니다. 담당 교사가 나뉘어 있다면 반별로 시트를 따로 만드는 편이 개인정보 관리에 안전합니다.</div></details>
+
+</div>
+</main>
+<footer><div class="wrap">생기부 AI 실습실 · 직접 만들기 안내. 이 앱은 학생 자기평가를 모으는 도구이며, 기록은 교사가 관찰과 대조해 직접 고쳐 쓴 뒤 입력합니다.</div></footer>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const tabs = [...document.querySelectorAll('[role=tab]')];
+const select = t => tabs.forEach(b => { const on = b === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; $('#' + b.getAttribute('aria-controls')).hidden = !on; });
+tabs.forEach((b, i) => {
+  b.addEventListener('click', () => select(b));
+  b.addEventListener('keydown', e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; select(n); n.focus(); } });
+});
+select(tabs[0]);
+document.querySelectorAll('textarea.code').forEach(t => { t.closest('.codebox').querySelector('.lines').textContent = t.value.split('\n').length + '줄'; });
+document.querySelectorAll('.copy').forEach(b => b.addEventListener('click', () => {
+  const t = $('#' + b.dataset.for), old = b.textContent, done = m => { b.textContent = m; setTimeout(() => b.textContent = old, 1600); };
+  const legacy = () => { t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} done(ok ? '복사됨' : '코드 칸을 눌러 Ctrl+A, Ctrl+C'); };
+  try { navigator.clipboard.writeText(t.value).then(() => done('복사됨'), legacy); } catch (e) { legacy(); }
+}));
+}
+</script>
+</body>
+</html>

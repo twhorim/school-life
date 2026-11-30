@@ -131,6 +131,11 @@ td.x{text-decoration:line-through;text-decoration-color:var(--org);color:var(--m
 details.res{margin-top:14px;background:var(--sheet);padding:0 16px;border-radius:14px}
 details.res summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:700;color:var(--green)}
 details.res div{padding-bottom:14px;font-size:14px;line-height:1.8}
+.cta{display:block;margin-top:16px;padding:16px 18px;border-radius:18px;background:var(--deep);color:#fff;text-decoration:none}
+.cta b{display:block;font-size:17px}
+.cta span{display:block;font-size:14px;opacity:.9;margin-top:2px}
+.cta:hover{background:var(--stage)}
+.cta:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .pager{display:flex;justify-content:space-between;gap:8px;margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
 .pager a{color:var(--green);font-weight:700;min-height:44px;display:inline-flex;align-items:center}
 footer{color:rgba(255,255,255,.8);font-size:13px;padding:22px max(5vw,16px) 30px}
@@ -209,12 +214,14 @@ a{color:var(--green)}
    <label for="sHard">어려웠던 점과 해결 방법</label><textarea id="sHard" placeholder="처음에 ___ 문제가 생겨서 ___(으)로 바꿨다."></textarea><div class="coach" id="cHard"></div>
    <label for="sChg">달라진 점</label><textarea id="sChg" placeholder="전에는 ___라고 생각했는데, 지금은 ___."></textarea><div class="coach" id="cChg"></div>
    <div class="row"><button class="pri" type="submit" style="flex:1">제출하기</button><button type="button" id="sFill">예시로 채우기</button></div>
+   <p class="hint">'예시로 채우기'는 위에서 고른 영역의 예시를 채움. 영역을 바꿔 가며 9가지 예시를 볼 수 있음.</p>
    <div class="sent" id="sMsg" aria-live="polite"></div>
   </form>
   <div>
    <h3>교사 화면: 학생별 모아보기</h3>
    <div id="tList"></div>
-   <p class="hint">예시 학생 4명과 응답은 가상임. 실제 운영은 구글 설문과 시트 템플릿으로 같은 구조를 만들 수 있음.</p>
+   <p class="hint">예시 학생 4명과 응답은 가상임.</p>
+   <a class="cta" href="build.html"><b>우리 학교 앱으로 직접 만들기 →</b><span>구글 시트와 앱스 스크립트로 학번·이름·비밀번호 로그인, 교과·동아리·행동 기록, 교사 화면과 초안 프롬프트까지. 코드 복사와 단계별 안내.</span></a>
   </div>
  </div>
 </section>
@@ -252,7 +259,7 @@ a{color:var(--green)}
 </div>
 </main>
 
-<footer><div class="wrap">예시 학생, 활동, 문장은 모두 가상임. AI 초안은 교사가 관찰과 대조해 고쳐 쓴 뒤 입력하며, 학생 자기평가 문장을 그대로 옮기지 않음. 입력한 내용은 이 페이지 밖으로 전송되거나 저장되지 않음.</div></footer>
+<footer><div class="wrap">예시 학생, 활동, 문장은 모두 가상임. AI 초안은 교사가 관찰과 대조해 고쳐 쓴 뒤 입력하며, 학생 자기평가 문장을 그대로 옮기지 않음. 입력한 내용은 이 페이지 밖으로 전송되거나 저장되지 않음. <a href="build.html" style="color:#fff">우리 학교 자기평가 앱 만들기 안내</a></div></footer>
 
 <script>
 {
@@ -372,12 +379,22 @@ const TIP={did:'무엇을 하려고, 어떤 방법을 썼는지 써 보세요.',
 const coach=k=>{const t=$('#s'+{did:'Did',hard:'Hard',chg:'Chg'}[k]).value;const r=COACH[k](t);const all=r.every(x=>x[1]);
  $('#c'+{did:'Did',hard:'Hard',chg:'Chg'}[k]).innerHTML=r.map(([n,ok])=>`<i class="${ok?'on':''}">${n}</i>`).join('')+(all?'<small>좋아요. 선생님이 이 장면을 기록할 수 있어요.</small>':`<small>${TIP[k]}</small>`);return all};
 ['did','hard','chg'].forEach(k=>$('#s'+{did:'Did',hard:'Hard',chg:'Chg'}[k]).addEventListener('input',()=>coach(k)));
-$('#sFill').onclick=()=>{$('#sWho').value='10104';$('#sArea').value='정보';$('#sAct').value='엔트리 도서 대출 프로그램';
- document.querySelectorAll('#sRoles .chip').forEach(b=>b.setAttribute('aria-pressed',b.textContent==='디자인'));
- $('#sDid').value='사용하는 친구들이 헷갈리지 않게 하려고 첫 화면과 버튼을 만들고 버튼 색을 기능별로 나눴다.';
- $('#sHard').value='처음에 버튼이 너무 많아서 복잡하다는 말을 들어서, 자주 쓰는 버튼만 첫 화면에 두고 나머지는 다른 장면으로 옮겼다.';
- $('#sChg').value='전에는 기능만 잘 되면 된다고 생각했는데, 이제는 쓰는 사람 입장에서 화면을 먼저 생각하게 되었다.';
- ['did','hard','chg'].forEach(coach)};
+/* 영역별 예시 응답: 코칭 표지를 모두 충족함. [학번, 활동명, 역할, 한 일, 어려움과 해결, 달라진 점] */
+const SAMPLE={
+ '국어':['10102','광고 속 설득 전략 분석 발표',['자료 조사','발표'],'광고가 사람을 설득하는 방법을 찾으려고 음료 광고 세 편을 골라 장면마다 쓰인 표현을 표로 정리했다.','광고마다 설득 방법이 달라서 비교가 어려웠는데, 감성·이성·유명인 세 기준을 정해서 다시 나눴다.','전에는 광고를 그냥 보기만 했는데, 이제는 어떤 말로 나를 설득하려는지 먼저 따져 보게 되었다.'],
+ '수학':['10103','학교 앞 횡단보도 신호 시간 조사',['측정·실험','기록'],'신호 시간이 충분한지 알아보기 위해 친구 20명이 건너는 시간을 재고 평균과 최댓값을 구해 표로 정리했다.','평균만 보니 느린 친구는 시간 안에 못 건너는 문제가 보여서, 비교 기준을 가장 느린 기록으로 바꿨다.','처음에는 평균이 가장 좋은 대표값이라고 생각했는데, 상황에 따라 알맞은 값이 다르다는 것을 알았다.'],
+ '과학':['10101','전자석의 세기 비교 실험',['측정·실험','기록'],'전자석의 세기를 비교하려고 코일 감은 횟수를 10번, 20번, 30번으로 바꾸며 붙는 클립 수를 세어 기록했다.','같은 조건인데도 클립 수가 매번 달라서, 클립을 한 개씩 붙이는 방법으로 정했고 세 번 측정한 평균을 썼다.','전에는 실험을 한 번만 하면 된다고 생각했는데, 여러 번 재야 결과를 믿을 수 있다는 것을 알게 되었다.'],
+ '정보':['10104','엔트리 도서 대출 프로그램',['디자인'],'사용하는 친구들이 헷갈리지 않게 하려고 첫 화면과 버튼을 만들고 버튼 색을 기능별로 나눴다.','처음에 버튼이 너무 많아서 복잡하다는 말을 들어서, 자주 쓰는 버튼만 첫 화면에 두고 나머지는 다른 장면으로 옮기도록 바꿨다.','전에는 기능만 잘 되면 된다고 생각했는데, 이제는 쓰는 사람 입장에서 화면을 먼저 생각하게 되었다.'],
+ '사회':['10104','우리 동네 공공시설 지도 만들기',['자료 조사','디자인'],'어르신들이 이용하기 편한지 알아보기 위해 동네 공공시설 위치를 지도에 표시하고 버스 정류장까지의 거리를 재서 비교했다.','인터넷 지도만으로는 계단이나 경사로를 알 수 없는 문제가 있어서, 직접 가서 사진을 찍고 지도 내용을 고쳤다.','처음에는 지도에서 가까워 보이면 편할 줄 알았는데, 이제는 실제로 걷는 사람 입장에서 거리를 보게 되었다.'],
+ '영어':['10103','방문객을 위한 영어 학교 안내 영상',['자료 조사','발표'],'처음 오는 사람도 알아듣게 하려고 학교 시설 다섯 곳의 영어 안내 문장을 쓰고 영상으로 찍어 발표했다.','문장이 길고 어려운 단어가 많다는 피드백을 받아서, 한 문장에 한 가지 내용만 넣도록 짧게 고쳤다.','전에는 어려운 단어를 써야 잘한 것이라고 생각했는데, 지금은 듣는 사람이 이해하는 것이 더 중요하다고 느꼈다.'],
+ '체육':['10101','배드민턴 리그전',['모둠장','기록'],'우리 팀이 점수를 잃는 이유를 찾기 위해 경기마다 실점한 위치를 코트 그림에 표시하고 횟수를 정리했다.','뒤쪽으로 오는 공을 자주 놓치는 문제가 있어서, 서는 위치를 한 걸음 뒤로 바꿨고 높게 멀리 치는 연습을 더 했다.','처음에는 세게 치는 것만 연습했는데, 이제는 기록을 보고 약한 부분을 골라 연습할 수 있게 되었다.'],
+ '동아리':['10102','방송반 점심 방송 신청곡 운영',['모둠장','기록'],'신청곡이 한 요일에 몰리지 않게 하려고 요일별 주제를 정하고 신청표를 만들어 게시했다.','주제를 정해도 신청이 부족한 날이 있어서, 반별 추천곡을 받는 방법을 제안해 빈 시간을 줄였다.','전에는 방송을 틀기만 하면 된다고 생각했는데, 이제는 듣는 학생들이 참여하게 만드는 것이 중요하다는 것을 알게 되었다.'],
+ '학급활동':['10103','학급 회의 진행 방식 바꾸기',['기록','발표'],'회의 시간을 줄이기 위해 안건을 미리 받아 칠판 옆에 붙이고 회의 순서를 정리했다.','안건이 너무 많아 회의가 복잡해지는 문제가 생겨서, 비슷한 안건끼리 묶고 투표로 순서를 정했다.','전에는 말을 많이 하는 사람이 회의를 이끈다고 생각했는데, 준비를 잘하는 것도 회의를 이끄는 방법이라는 것을 깨달았다.']};
+$('#sFill').onclick=()=>{const area=$('#sArea').value,x=SAMPLE[area]||SAMPLE['정보'];
+ $('#sWho').value=x[0];$('#sArea').value=SAMPLE[area]?area:'정보';$('#sAct').value=x[1];
+ document.querySelectorAll('#sRoles .chip').forEach(b=>b.setAttribute('aria-pressed',x[2].includes(b.textContent)));
+ $('#sDid').value=x[3];$('#sHard').value=x[4];$('#sChg').value=x[5];
+ ['did','hard','chg'].forEach(coach);$('#sMsg').textContent=''};
 $('#sForm').addEventListener('submit',e=>{e.preventDefault();
  const v={area:$('#sArea').value,act:$('#sAct').value.trim(),roles:[...document.querySelectorAll('#sRoles .chip[aria-pressed=true]')].map(b=>b.textContent).join(', '),did:$('#sDid').value.trim(),hard:$('#sHard').value.trim(),chg:$('#sChg').value.trim()};
  if(!v.act||!v.did||!v.hard||!v.chg){$('#sMsg').textContent='활동명과 세 칸을 모두 써 주세요.';return}
